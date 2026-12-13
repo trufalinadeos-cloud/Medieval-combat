@@ -173,3 +173,13 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [x] Synchronize stamina to the client HUD.
 - [x] Require active shield blocking before applying shield protection.
 - [ ] Validate animations, projectile behavior, stamina and shields in-game and in multiplayer.
+
+
+## 1.3 — Hemorragias y tratamiento básico
+- [x] Los impactos cortantes y perforantes suficientemente graves pueden causar hemorragia.
+- [x] La hemorragia persiste al guardar y cargar la entidad.
+- [x] La pérdida de sangre causa daño periódico y escala con la gravedad.
+- [x] Las vendas priorizan detener/reducir una hemorragia antes de tratar lesiones regionales.
+- [ ] Añadir tratamiento de heridas profundas, infección y recuperación asistida.
+- [ ] Añadir indicación visual sincronizada de hemorragia en el HUD/estado.
+- [ ] Validar el balance de hemorragia y tratamiento dentro del juego.
