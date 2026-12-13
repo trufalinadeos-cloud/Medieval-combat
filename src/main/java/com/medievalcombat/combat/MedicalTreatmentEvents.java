@@ -20,8 +20,9 @@ public final class MedicalTreatmentEvents {
         boolean treated;
         String message;
         if (stack.is(ModItems.BANDAGE.get())) {
-            treated = PersistentInjuryManager.treatMostSevere(event.getEntity(), false);
-            message = "Vendaste una lesión.";
+            treated = BleedingManager.treat(event.getEntity())
+                    || PersistentInjuryManager.treatMostSevere(event.getEntity(), false);
+            message = "Aplicaste una venda.";
         } else if (stack.is(ModItems.SPLINT.get())) {
             treated = PersistentInjuryManager.treatMostSevere(event.getEntity(), true);
             message = "Ajustaste una férula.";
@@ -31,7 +32,7 @@ public final class MedicalTreatmentEvents {
 
         if (!treated) {
             event.getEntity().displayClientMessage(
-                    Component.literal("No tenés una lesión adecuada para tratar."), true);
+                    Component.literal("No tenés una hemorragia ni una lesión adecuada para tratar."), true);
             return;
         }
         stack.shrink(1);
