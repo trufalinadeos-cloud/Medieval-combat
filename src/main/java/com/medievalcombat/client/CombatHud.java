@@ -34,7 +34,8 @@ public final class CombatHud {
                     : ClientCombatControls.getSelectedGuard();
 
         String statusLabel = ClientStaminaState.getBleedingSeverity() > 0
-                ? "RESISTENCIA  •  HEMORRAGIA" : "RESISTENCIA";
+                ? "RESISTENCIA  •  HEMORRAGIA"
+                : ClientStaminaState.getInjuryCount() > 0 ? "RESISTENCIA  •  LESIONES" : "RESISTENCIA";
         int statusColor = ClientStaminaState.getBleedingSeverity() > 0 ? 0xFFE16A5B : GOLD;
         gui.drawCenteredString(minecraft.font, statusLabel, centerX, baseY - 55, statusColor);
         gui.fill(centerX - 46, baseY - 42, centerX + 46, baseY - 35, PANEL);
