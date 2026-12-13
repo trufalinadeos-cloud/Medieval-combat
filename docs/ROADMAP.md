@@ -126,3 +126,12 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [ ] Add medical items and active treatment/recovery choices.
 - [ ] Add internal injury mechanics and more detailed head/torso consequences.
 - [ ] Validate save/reload and multiplayer behavior in-game.
+
+
+## 0.8 — Ranged weapons first pass
+- [x] Register a dedicated longbow with a draw-force profile.
+- [x] Scale arrow velocity and damage from longbow draw fraction.
+- [x] Register a crossbow using vanilla loading and firing mechanics.
+- [ ] Add custom arrowheads, armor penetration and projectile energy transfer.
+- [ ] Add distinct draw/release animations and validate multiplayer timing.
+- [ ] Test longbow and crossbow behavior in Minecraft and on Android.
