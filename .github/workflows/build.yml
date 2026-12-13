@@ -2,7 +2,7 @@ name: Build Medieval Combat
 
 on:
   push:
-    branches: [ "main", "feature/combat-engine-0.1" ]
+    branches: [ "main", "feature/**" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
