@@ -94,3 +94,13 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - This is a UI foundation only; persistent injuries and amputations are not implemented yet.
 - See `docs/COMBATANT_STATUS.md`.
 \n\n## Directional animations and longsword model — initial pass\n\n- Added a 12-tick directional pose for first-person hand rendering and the local player's third-person arms.\n- Replaced the flat sword icon with a 3D longsword silhouette and a new steel/bronze/leather pixel texture.\n- Remote-player animation synchronization and in-game visual verification remain pending.\n- See `docs/DIRECTIONAL_ANIMATIONS_AND_SWORD.md`.\n
+
+## 0.4 — Physics foundation (first pass)
+- [x] Estimate effective mass, impact energy, impulse and torque.
+- [x] Scale damage within safe bounds from estimated impact energy.
+- [x] Apply a small server-side knockback impulse after successful hits.
+- [ ] Weapon-specific mass, balance, reach and attack profiles.
+- [ ] Real collision geometry and blade trajectory sampling.
+- [ ] Use torque to drive physical reactions.
+- [ ] Validate coefficients in-game and on Android.
+

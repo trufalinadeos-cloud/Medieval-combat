@@ -114,13 +114,30 @@ public final class CombatNetwork {
         AttackDirection targetGuard = target instanceof Player targetPlayer
                 ? GUARDS.get(targetPlayer.getUUID()) : null;
         DamageType type = attack == AttackDirection.THRUST ? DamageType.PIERCING : DamageType.CUTTING;
-        DamageResult result = CombatResolver.resolve(6.0D, type, attack, targetGuard,
+        // The first physics pass estimates effective mass, impact energy, impulse
+        // and torque. Player movement contributes a small amount to swing speed.
+        double movementSpeed = player.getDeltaMovement().horizontalDistance();
+        double swingSpeed = 5.2D + Math.min(2.0D, movementSpeed * 2.0D);
+        double targetMass = Math.max(35.0D,
+                Math.min(180.0D, livingTarget.getBbWidth() * livingTarget.getBbHeight() * 55.0D));
+        double contactOffset = switch (region) {
+            case LEFT_ARM, RIGHT_ARM, LEFT_HAND, RIGHT_HAND -> 0.28D;
+            case HEAD, NECK -> 0.12D;
+            case LEFT_LEG, RIGHT_LEG -> 0.22D;
+            default -> 0.18D;
+        };
+        CombatPhysics.Impact impact = CombatPhysics.calculate(1.45D, swingSpeed, targetMass, contactOffset);
+        DamageResult result = CombatResolver.resolve(6.0D * impact.damageMultiplier(), type, attack, targetGuard,
                 ArmorResolver.resolve(livingTarget, region), region);
         if (result.finalDamage() > 0.0D) {
             boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
                     (float) result.finalDamage());
-            if (applied && livingTarget.isAlive()) {
-                FunctionalInjuryEffects.apply(livingTarget, region, result.finalDamage());
+            if (applied) {
+                Vec3 push = player.getLookAngle();
+                livingTarget.knockback(impact.knockbackStrength(), -push.x, -push.z);
+                if (livingTarget.isAlive()) {
+                    FunctionalInjuryEffects.apply(livingTarget, region, result.finalDamage());
+                }
             }
         }
     }
