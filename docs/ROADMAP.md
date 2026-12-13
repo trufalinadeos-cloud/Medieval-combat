@@ -18,7 +18,7 @@
 - [x] Señal visual de ataque mediante animación nativa de brazo.
 - [x] Investigación preliminar de compatibilidad con Visceral: Ragdoll & Gore 1.1.2.
 - [ ] Pruebas conjuntas dentro del juego con Visceral; compatibilidad aún no confirmada.
-- [ ] Pruebas dentro del juego, hitboxes reales y balance.
+- [ ] Pruebas dentro del juego, hitboxes reales y balance.\n- [x] Ventana inicial de preparación e intervalo de recuperación autoritativos en servidor (valores provisionales; falta balancear).
 - [x] Primera pantalla de estado del combatiente (tecla J).
 
 ## Hitos
