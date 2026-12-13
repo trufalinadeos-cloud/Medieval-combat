@@ -30,16 +30,18 @@ public final class RangedCombatEvents {
     public static void onArrowJoinLevel(EntityJoinLevelEvent event) {
         if (!(event.getEntity() instanceof AbstractArrow arrow) || arrow.level().isClientSide
                 || !(arrow.getOwner() instanceof Player player)
-                || !player.getMainHandItem().is(ModItems.LONGBOW.get())) return;
+                || (!player.getMainHandItem().is(ModItems.LONGBOW.get())
+                && !player.getMainHandItem().is(ModItems.CROSSBOW.get()))) return;
 
+        boolean crossbow = player.getMainHandItem().is(ModItems.CROSSBOW.get());
         var data = player.getPersistentData();
-        float draw = data.contains(PENDING_DRAW) ? data.getFloat(PENDING_DRAW) : 1.0F;
+        float draw = crossbow ? 1.0F : data.contains(PENDING_DRAW) ? data.getFloat(PENDING_DRAW) : 1.0F;
         data.remove(PENDING_DRAW);
-
-        RangedWeaponProfile profile = RangedWeaponProfile.LONGBOW;
-        float velocityScale = (float) (0.92D + 0.30D * draw
-                * profile.projectileVelocityMultiplier());
-        double damageScale = 0.90D + 0.25D * draw * profile.damageMultiplier();
+        RangedWeaponProfile profile = crossbow ? RangedWeaponProfile.CROSSBOW : RangedWeaponProfile.LONGBOW;
+        float velocityScale = crossbow ? (float) profile.projectileVelocityMultiplier()
+                : (float) (0.88D + 0.34D * draw * profile.projectileVelocityMultiplier());
+        double damageScale = crossbow ? profile.damageMultiplier()
+                : 0.82D + 0.30D * draw * profile.damageMultiplier();
         arrow.setDeltaMovement(arrow.getDeltaMovement().scale(velocityScale));
         arrow.setBaseDamage(arrow.getBaseDamage() * damageScale);
     }
