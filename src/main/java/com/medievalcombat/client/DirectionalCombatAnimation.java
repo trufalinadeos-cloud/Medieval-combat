@@ -21,12 +21,32 @@ public final class DirectionalCombatAnimation {
     private static final int DURATION_TICKS = 16;
     private static int age = -1;
     private static AttackDirection direction = AttackDirection.FRONT;
+    private static final java.util.Map<java.util.UUID, AnimationState> REMOTE =
+            new java.util.HashMap<>();
+    private record AnimationState(AttackDirection direction, int age) {}
+    private static java.util.UUID localPlayerId;
 
     private DirectionalCombatAnimation() {}
 
     public static void start(AttackDirection attackDirection) {
-        direction = attackDirection == null ? AttackDirection.FRONT : attackDirection;
-        age = 0;
+        var player = Minecraft.getInstance().player;
+        if (player != null) start(player.getUUID(), attackDirection);
+        else {
+            direction = attackDirection == null ? AttackDirection.FRONT : attackDirection;
+            age = 0;
+        }
+    }
+
+    public static void start(java.util.UUID playerId, AttackDirection attackDirection) {
+        AttackDirection safeDirection = attackDirection == null ? AttackDirection.FRONT : attackDirection;
+        var local = Minecraft.getInstance().player;
+        if (local != null && local.getUUID().equals(playerId)) {
+            localPlayerId = playerId;
+            direction = safeDirection;
+            age = 0;
+        } else {
+            REMOTE.put(playerId, new AnimationState(safeDirection, 0));
+        }
     }
 
     @SubscribeEvent
@@ -34,6 +54,8 @@ public final class DirectionalCombatAnimation {
         if (event.phase != TickEvent.Phase.END || age < 0) return;
         age++;
         if (age >= DURATION_TICKS) age = -1;
+        REMOTE.replaceAll((id, state) -> new AnimationState(state.direction(), state.age() + 1));
+        REMOTE.entrySet().removeIf(entry -> entry.getValue().age() >= DURATION_TICKS);
     }
 
     @SubscribeEvent
@@ -79,9 +101,17 @@ public final class DirectionalCombatAnimation {
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (applyRangedThirdPersonPose(event.getRenderer().getModel(), event.getEntity())) return;
-        // Ranged use state is synchronized by Minecraft, so remote players can
-        // receive the same draw/aim pose. Melee swing timing is still local-only.
-        if (event.getEntity() != minecraft.player) return;
+        // Ranged use state is synchronized by Minecraft. Melee animation state
+        // is received from the server for every tracking client.
+        AnimationState remoteState = REMOTE.get(event.getEntity().getUUID());
+        boolean localEntity = event.getEntity() == minecraft.player;
+        if (!localEntity && remoteState == null) return;
+        int previousAge = age;
+        AttackDirection previousDirection = direction;
+        if (!localEntity) {
+            age = remoteState.age();
+            direction = remoteState.direction();
+        }
         var weaponProfile = com.medievalcombat.combat.WeaponProfile.resolve(event.getEntity().getMainHandItem());
         if (weaponProfile == null) return;
         float weightScale = clamp((float) (weaponProfile.massKg() / 1.45D), 0.55F, 1.55F);
@@ -135,6 +165,10 @@ public final class DirectionalCombatAnimation {
         model.leftLeg.xRot -= weightShift * 0.65F;
         model.rightLeg.yRot += lateral * 0.035F * strike;
         model.leftLeg.yRot -= lateral * 0.025F * strike;
+        if (!localEntity) {
+            age = previousAge;
+            direction = previousDirection;
+        }
     }
 
 
