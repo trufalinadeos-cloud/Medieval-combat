@@ -12,11 +12,23 @@ import org.lwjgl.glfw.GLFW;
 public final class CombatStatusKey {
     public static final KeyMapping OPEN_STATUS = new KeyMapping(
             "key.medievalcombat.status", GLFW.GLFW_KEY_J, "key.categories.misc");
+    public static final KeyMapping ATTACK_LEFT = new KeyMapping(
+            "key.medievalcombat.attack_left", GLFW.GLFW_KEY_Z, "key.categories.misc");
+    public static final KeyMapping ATTACK_RIGHT = new KeyMapping(
+            "key.medievalcombat.attack_right", GLFW.GLFW_KEY_X, "key.categories.misc");
+    public static final KeyMapping ATTACK_OVERHEAD = new KeyMapping(
+            "key.medievalcombat.attack_overhead", GLFW.GLFW_KEY_C, "key.categories.misc");
+    public static final KeyMapping ATTACK_THRUST = new KeyMapping(
+            "key.medievalcombat.attack_thrust", GLFW.GLFW_KEY_V, "key.categories.misc");
 
     private CombatStatusKey() {}
 
     @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(OPEN_STATUS);
+        event.register(ATTACK_LEFT);
+        event.register(ATTACK_RIGHT);
+        event.register(ATTACK_OVERHEAD);
+        event.register(ATTACK_THRUST);
     }
 }
