@@ -115,7 +115,11 @@ public final class CombatNetwork {
                 ? GUARDS.get(targetPlayer.getUUID()) : null;
         ShieldProfile shield = target instanceof Player targetPlayer
                 ? ShieldResolver.resolve(targetPlayer) : ShieldProfile.NONE;
-        DamageType type = attack == AttackDirection.THRUST ? DamageType.PIERCING : DamageType.CUTTING;
+        DamageType type = switch (attack) {
+            case THRUST -> DamageType.PIERCING;
+            case FRONT -> DamageType.BLUNT; // A short pommel/guard bash.
+            default -> DamageType.CUTTING;
+        };
         // The first physics pass estimates effective mass, impact energy, impulse
         // and torque. Player movement contributes a small amount to swing speed.
         double movementSpeed = player.getDeltaMovement().horizontalDistance();
