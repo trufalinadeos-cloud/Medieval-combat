@@ -1,3 +1,6 @@
 {
-  "parent": "minecraft:item/crossbow"
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "medievalcombat:item/crossbow"
+  }
 }
