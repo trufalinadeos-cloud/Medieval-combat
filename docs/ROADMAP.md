@@ -51,7 +51,7 @@
 - [ ] Ballestas y proyectiles.
 
 ### 0.6 — Animaciones
-- [x] Primera señal visual con swing nativo de Minecraft.
+- [x] Primera señal visual con swing nativo de Minecraft.\n- [x] Primera animación direccional procedural de preparación, golpe y recuperación (solo jugador local).
 - [ ] Animaciones direccionales personalizadas.
 - [ ] Sincronización visual para otros jugadores.
 - [ ] Primera persona y animaciones de guardia.
@@ -93,3 +93,4 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - Displays health, armor, absorption, held weapon, and active effects.
 - This is a UI foundation only; persistent injuries and amputations are not implemented yet.
 - See `docs/COMBATANT_STATUS.md`.
+\n\n## Directional animations and longsword model — initial pass\n\n- Added a 12-tick directional pose for first-person hand rendering and the local player's third-person arms.\n- Replaced the flat sword icon with a 3D longsword silhouette and a new steel/bronze/leather pixel texture.\n- Remote-player animation synchronization and in-game visual verification remain pending.\n- See `docs/DIRECTIONAL_ANIMATIONS_AND_SWORD.md`.\n
