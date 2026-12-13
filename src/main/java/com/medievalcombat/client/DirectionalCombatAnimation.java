@@ -51,9 +51,11 @@ public final class DirectionalCombatAnimation {
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || age < 0) return;
-        age++;
-        if (age >= DURATION_TICKS) age = -1;
+        if (event.phase != TickEvent.Phase.END) return;
+        if (age >= 0) {
+            age++;
+            if (age >= DURATION_TICKS) age = -1;
+        }
         REMOTE.replaceAll((id, state) -> new AnimationState(state.direction(), state.age() + 1));
         REMOTE.entrySet().removeIf(entry -> entry.getValue().age() >= DURATION_TICKS);
     }
