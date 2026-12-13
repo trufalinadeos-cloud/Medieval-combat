@@ -1,13 +1,23 @@
 # Controles de combate — Medieval Combat
 
-## Ataque básico (mouse o controles táctiles)
-1. Equipar la espada larga.
-2. Apuntar a una entidad dentro del alcance.
-3. Usar el control de ataque de Minecraft (clic izquierdo o botón táctil de atacar).
+## Ataques direccionales con mouse
+1. Equipar la espada larga y apuntar a una entidad dentro del alcance.
+2. Mantener el clic izquierdo.
+3. Mover el mouse en la dirección del ataque.
+4. Soltar el clic para ejecutar el golpe.
 
-El ataque básico se envía al servidor con dirección frontal. El daño se calcula en el servidor y requiere que la mira esté sobre una entidad viva dentro de 3,75 bloques.
+- Flick hacia la izquierda: corte desde la izquierda.
+- Flick hacia la derecha: corte desde la derecha.
+- Flick hacia arriba: golpe descendente.
+- Flick hacia abajo: estocada perforante.
+- Clic sin desplazamiento: ataque frontal básico.
 
-## Guardia direccional (mouse)
+El HUD cambia a «ATAQUE» mientras se mantiene el clic y muestra la dirección detectada. El servidor sigue validando arma equipada, objetivo y alcance antes de aplicar daño.
+
+## Controles táctiles
+El botón de ataque de Minecraft/Zalith ejecuta un ataque frontal básico. La dirección táctil todavía no está implementada: el sistema no debe asumir que un gesto de pantalla puede distinguirse del clic normal en todas las configuraciones de Zalith.
+
+## Guardia direccional con mouse
 1. Mantener presionado el clic derecho.
 2. Mover el mouse hacia la dirección que se quiere cubrir.
 3. Soltar el clic derecho para establecer esa guardia.
@@ -18,4 +28,8 @@ El ataque básico se envía al servidor con dirección frontal. El daño se calc
 - Flick hacia abajo: guardia frontal.
 - Clic derecho sin movimiento: despeja la guardia actual.
 
-La guardia elegida permanece activa hasta que se seleccione otra o se despeje. En esta versión, el ataque básico usa dirección frontal; los ataques direccionales avanzados quedan pendientes de adaptar a controles táctiles.
+La guardia elegida permanece activa hasta que se seleccione otra o se despeje. En esta etapa, la guardia es una reducción direccional simplificada contra jugadores, no una colisión física de armas y escudos.
+
+## Menú de estado
+- J: abrir el estado del combatiente.
+- ESC: cerrar el menú.
