@@ -1,0 +1,80 @@
+package com.medievalcombat.combat;
+
+import com.medievalcombat.MedievalCombat;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/**
+ * Persistent, save-backed injury timers. These are coarse gameplay injuries,
+ * not permanent anatomical damage or a medical simulation.
+ */
+@Mod.EventBusSubscriber(modid = MedievalCombat.MOD_ID)
+public final class PersistentInjuryManager {
+    private static final String ROOT = "medievalcombat_injuries";
+    private static final int MAX_SEVERITY = 3;
+    private static final int MAX_DURATION = 12000;
+
+    private PersistentInjuryManager() {}
+
+    public static void addInjury(LivingEntity entity, BodyRegion region, double damage) {
+        if (entity == null || region == null || region == BodyRegion.UNKNOWN
+                || !Double.isFinite(damage) || damage < 1.5D || entity.level().isClientSide) return;
+
+        CompoundTag root = entity.getPersistentData().getCompound(ROOT);
+        CompoundTag injury = root.getCompound(region.name());
+        int addedSeverity = damage >= 7.0D ? 2 : 1;
+        int severity = Math.min(MAX_SEVERITY, injury.getInt("severity") + addedSeverity);
+        int duration = Math.min(MAX_DURATION,
+                injury.getInt("remaining") + 1200 + (int) Math.ceil(damage * 180.0D));
+        injury.putInt("severity", severity);
+        injury.putInt("remaining", duration);
+        root.put(region.name(), injury);
+        entity.getPersistentData().put(ROOT, root);
+    }
+
+    @SubscribeEvent
+    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide || !entity.isAlive()) return;
+        CompoundTag data = entity.getPersistentData();
+        if (!data.contains(ROOT, Tag.TAG_COMPOUND)) return;
+
+        CompoundTag root = data.getCompound(ROOT);
+        for (BodyRegion region : BodyRegion.values()) {
+            if (region == BodyRegion.UNKNOWN || !root.contains(region.name(), CompoundTag.TAG_COMPOUND)) continue;
+            CompoundTag injury = root.getCompound(region.name());
+            int remaining = injury.getInt("remaining") - 1;
+            int severity = injury.getInt("severity");
+            if (remaining <= 0 || severity <= 0) {
+                root.remove(region.name());
+                continue;
+            }
+            injury.putInt("remaining", remaining);
+            root.put(region.name(), injury);
+            applyFunctionalPenalty(entity, region, severity);
+        }
+        if (root.isEmpty()) data.remove(ROOT);
+        else data.put(ROOT, root);
+    }
+
+    private static void applyFunctionalPenalty(LivingEntity entity, BodyRegion region, int severity) {
+        int amplifier = Math.min(2, Math.max(0, severity - 1));
+        switch (region) {
+            case LEFT_LEG, RIGHT_LEG ->
+                    entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
+                            12, amplifier, false, true, true));
+            case LEFT_ARM, RIGHT_ARM, LEFT_HAND, RIGHT_HAND ->
+                    entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
+                            12, amplifier, false, true, true));
+            default -> {
+                // Head, neck and torso retain an injury record without a crude status-effect penalty.
+            }
+        }
+    }
+}
