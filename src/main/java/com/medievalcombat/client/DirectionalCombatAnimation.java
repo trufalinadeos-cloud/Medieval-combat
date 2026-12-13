@@ -38,8 +38,13 @@ public final class DirectionalCombatAnimation {
 
     @SubscribeEvent
     public static void onRenderFirstPersonHand(RenderHandEvent event) {
-        if (age < 0 || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
                 || com.medievalcombat.combat.WeaponProfile.resolve(event.getItemStack()) == null) return;
+        if (age < 0) {
+            AttackDirection guard = ClientCombatControls.getSelectedGuard();
+            if (guard != null) applyFirstPersonGuardPose(event, guard);
+            return;
+        }
 
         float anticipation = inverseSmooth(age + event.getPartialTick(), 0.0F, 4.0F);
         float strike = smooth(age + event.getPartialTick(), 4.0F, 8.0F);
@@ -70,8 +75,13 @@ public final class DirectionalCombatAnimation {
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (age < 0 || event.getEntity() != minecraft.player
+        if (event.getEntity() != minecraft.player
                 || com.medievalcombat.combat.WeaponProfile.resolve(event.getEntity().getMainHandItem()) == null) return;
+        if (age < 0) {
+            AttackDirection guard = ClientCombatControls.getSelectedGuard();
+            if (guard != null) applyThirdPersonGuardPose(event.getRenderer().getModel(), guard);
+            return;
+        }
 
         float tick = age + event.getPartialTick();
         float anticipation = inverseSmooth(tick, 0.0F, 4.0F);
@@ -95,6 +105,36 @@ public final class DirectionalCombatAnimation {
         model.leftArm.xRot += 0.22F * anticipation - 0.12F * strike;
         model.leftArm.yRot -= side * 0.12F * strike;
         model.leftArm.zRot -= side * (0.22F * anticipation - 0.10F * follow);
+    }
+
+    private static void applyFirstPersonGuardPose(RenderHandEvent event, AttackDirection guard) {
+        float yaw = switch (guard) {
+            case LEFT -> -0.42F;
+            case RIGHT -> 0.42F;
+            default -> 0.0F;
+        };
+        float pitch = guard == AttackDirection.OVERHEAD ? -0.72F : -0.38F;
+        var pose = event.getPoseStack();
+        pose.translate(guard == AttackDirection.LEFT ? -0.10D
+                        : guard == AttackDirection.RIGHT ? 0.10D : 0.0D,
+                0.03D, -0.08D);
+        pose.mulPose(Axis.YP.rotation(yaw));
+        pose.mulPose(Axis.XP.rotation(pitch));
+    }
+
+    private static void applyThirdPersonGuardPose(PlayerModel<?> model, AttackDirection guard) {
+        float yaw = switch (guard) {
+            case LEFT -> -0.62F;
+            case RIGHT -> 0.62F;
+            default -> 0.0F;
+        };
+        model.rightArm.xRot += guard == AttackDirection.OVERHEAD ? -2.05F : -1.35F;
+        model.rightArm.yRot += yaw;
+        model.rightArm.zRot += guard == AttackDirection.LEFT ? -0.32F
+                : guard == AttackDirection.RIGHT ? 0.32F : 0.08F;
+        model.leftArm.xRot += -0.72F;
+        model.leftArm.yRot -= yaw * 0.35F;
+        model.leftArm.zRot -= 0.18F;
     }
 
     private static float sideSign() {
