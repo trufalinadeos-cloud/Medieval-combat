@@ -1,6 +1,6 @@
 # Estado del combatiente — primera versión
 
-- La tecla K abre una pantalla de estado que no pausa el mundo.
+- La tecla J abre una pantalla de estado que no pausa el mundo.
 - Muestra salud, armadura, absorción, arma principal y efectos activos.
 - Los efectos temporales de lentitud y debilidad sirven como indicadores iniciales de lesiones funcionales.
 - Esta pantalla todavía no representa heridas anatómicas persistentes, fracturas ni extremidades amputadas.
