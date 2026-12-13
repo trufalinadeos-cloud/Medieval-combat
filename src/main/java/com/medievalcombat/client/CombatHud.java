@@ -24,7 +24,7 @@ public final class CombatHud {
 
         var gui = event.getGuiGraphics();
         int centerX = event.getWindow().getGuiScaledWidth() / 2;
-        int baseY = event.getWindow().getGuiScaledHeight() - 54;
+        int baseY = event.getWindow().getGuiScaledHeight() - 68;
 
         boolean attackMode = ClientCombatControls.isSelectingAttack();
         AttackDirection active = attackMode
@@ -49,6 +49,7 @@ public final class CombatHud {
         } else {
             gui.drawCenteredString(minecraft.font, "J  ESTADO", centerX, baseY + 47, 0xFFBDB5A7);
         }
+        gui.drawCenteredString(minecraft.font, "Z ←   X →   C ↑   V ↓", centerX, baseY + 59, 0xFFE8D8B8);
     }
 
     private static void drawDirection(net.minecraft.client.gui.GuiGraphics gui, Minecraft minecraft,
