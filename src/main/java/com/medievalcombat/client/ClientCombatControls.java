@@ -79,6 +79,18 @@ public final class ClientCombatControls {
                 CombatNetwork.sendInput(touchAttack, null);
             }
         }
+        if (minecraft.screen == null && minecraft.player != null && isHoldingCombatWeapon()) {
+            if (CombatStatusKey.GUARD_CLEAR.consumeClick()) {
+                selectedGuard = null;
+                CombatNetwork.sendInput(null, null);
+            } else {
+                AttackDirection touchGuard = consumeDirectionalGuard();
+                if (touchGuard != null) {
+                    selectedGuard = touchGuard;
+                    CombatNetwork.sendInput(null, touchGuard);
+                }
+            }
+        }
         if (minecraft.player == null || minecraft.screen != null || !isHoldingCombatWeapon()) {
             wasRightDown = false;
             wasLeftDown = false;
@@ -136,6 +148,14 @@ public final class ClientCombatControls {
         lastMouseY = mouseY[0];
         wasLeftDown = leftDown;
         wasRightDown = rightDown;
+    }
+
+    private static AttackDirection consumeDirectionalGuard() {
+        if (CombatStatusKey.GUARD_LEFT.consumeClick()) return AttackDirection.LEFT;
+        if (CombatStatusKey.GUARD_RIGHT.consumeClick()) return AttackDirection.RIGHT;
+        if (CombatStatusKey.GUARD_OVERHEAD.consumeClick()) return AttackDirection.OVERHEAD;
+        if (CombatStatusKey.GUARD_FRONT.consumeClick()) return AttackDirection.FRONT;
+        return null;
     }
 
     private static AttackDirection consumeDirectionalAttack() {
