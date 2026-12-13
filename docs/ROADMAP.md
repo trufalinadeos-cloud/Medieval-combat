@@ -31,7 +31,8 @@
 - [x] Clasificación inicial de cabeza, cuello, torso, brazos, manos y piernas.
 - [ ] Hitboxes anatómicas independientes y geometría de contacto real.
 - [ ] Masa efectiva, impulso y colisiones.
-- [ ] Daño funcional persistente.
+- [x] Efectos funcionales temporales iniciales en piernas, brazos y manos.
+- [ ] Lesiones persistentes y recuperación.
 
 ### 0.3 — Armaduras y materiales
 - [ ] Protección por región y capas.
