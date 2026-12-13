@@ -2,6 +2,7 @@ package com.medievalcombat.combat;
 
 import com.medievalcombat.MedievalCombat;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,7 +43,7 @@ public final class PersistentInjuryManager {
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide || !entity.isAlive()) return;
         CompoundTag data = entity.getPersistentData();
-        if (!data.contains(ROOT, CompoundTag.TAG_COMPOUND)) return;
+        if (!data.contains(ROOT, Tag.TAG_COMPOUND)) return;
 
         CompoundTag root = data.getCompound(ROOT);
         for (BodyRegion region : BodyRegion.values()) {
