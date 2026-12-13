@@ -62,7 +62,7 @@ public final class CombatStatusScreen extends Screen {
             gui.drawString(this.font, weaponName, x + 8, y + 3, 0xFFE8E0D0);
 
             y += 30;
-            gui.drawString(this.font, "LESIONES Y EFECTOS", x, y, GOLD);
+            gui.drawString(this.font, "EFECTOS ACTIVOS", x, y, GOLD);
             y += 15;
             int listBottom = bottom - 27;
             if (player.getActiveEffects().isEmpty()) {
@@ -84,7 +84,7 @@ public final class CombatStatusScreen extends Screen {
             gui.drawCenteredString(this.font, "Estado no disponible", center, top + 90, 0xFFFFFFFF);
         }
 
-        gui.drawCenteredString(this.font, "J: abrir/cerrar  •  ESC: cerrar", center, bottom - 15, MUTED);
+        gui.drawCenteredString(this.font, "ESC: cerrar", center, bottom - 15, MUTED);
         super.render(gui, mouseX, mouseY, partialTick);
     }
 
