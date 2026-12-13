@@ -12,10 +12,19 @@
 - Flick hacia abajo: estocada perforante.
 - Clic sin desplazamiento: ataque frontal básico.
 
-El HUD cambia a «ATAQUE» mientras se mantiene el clic y muestra la dirección detectada. El servidor sigue validando arma equipada, objetivo y alcance antes de aplicar daño.
+## Ataques direccionales táctiles (Zalith y controles virtuales)
+El mod registra cuatro asignaciones de teclas independientes. En Zalith Launcher, crear cuatro botones virtuales y asignarles estas teclas:
 
-## Controles táctiles
-El botón de ataque de Minecraft/Zalith ejecuta un ataque frontal básico. La dirección táctil todavía no está implementada: el sistema no debe asumir que un gesto de pantalla puede distinguirse del clic normal en todas las configuraciones de Zalith.
+| Botón virtual | Tecla | Ataque |
+|---|---|---|
+| Izquierda | Z | Corte desde la izquierda |
+| Derecha | X | Corte desde la derecha |
+| Arriba | C | Golpe descendente |
+| Estocada | V | Estocada perforante |
+
+Los botones direccionales ejecutan el ataque directamente; no hace falta mantener el botón de ataque normal. También se pueden cambiar las teclas en Opciones → Controles → Asignación de teclas. El ataque normal de Minecraft sigue siendo el ataque frontal.
+
+La dirección elegida se envía al servidor. El servidor valida que el jugador tenga la espada larga, que el objetivo sea una entidad viva y que esté dentro del alcance antes de aplicar el daño.
 
 ## Guardia direccional con mouse
 1. Mantener presionado el clic derecho.
