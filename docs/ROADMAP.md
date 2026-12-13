@@ -207,3 +207,23 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [ ] Add dedicated weapon textures and unique attack animations for every weapon.
 - [ ] Replace ray fan with animated blade/shaft geometry and continuous collision detection.
 - [ ] Add weapon-specific armor interaction and tune in-game.
+
+
+## 1.4 — Expanded melee roster and injury feedback
+- [x] Add battleaxe, mace, spear and dagger as separate registered melee weapons.
+- [x] Give every weapon a distinct mass, reach, swing-speed, balance and damage profile.
+- [x] Scale server windup and recovery from weapon mass.
+- [x] Scale procedural swing pose amplitude from weapon mass.
+- [x] Ensure all custom melee weapons use the server-authoritative directional pipeline without duplicate vanilla hits.
+- [x] Use each weapon's default damage type; thrusts remain piercing and front pommel/butt strikes remain blunt.
+- [x] Improve target-local hit-region estimation for arms, hands and legs.
+- [x] Expand ray fan sampling for side cuts and overhead attacks.
+- [x] Apply durability wear to armor covering the struck region.
+- [x] Apply durability wear to actively blocking shields.
+- [x] Synchronize injury count and highest severity to the client.
+- [x] Show injury status in HUD and combatant status screen.
+- [x] Add temporary concussion effects for severe head/neck injuries and weakness for severe torso injuries.
+- [ ] Add custom weapon textures and bespoke attack animations.
+- [ ] Implement actual moving weapon geometry and continuous collision detection.
+- [ ] Add independent armor layer equipment and physical shield collision.
+- [ ] Validate every weapon, armor wear and treatment in Minecraft and multiplayer.
