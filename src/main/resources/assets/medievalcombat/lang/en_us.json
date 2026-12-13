@@ -1,5 +1,9 @@
 {
   "item.medievalcombat.longsword": "Longsword",
+  "item.medievalcombat.battleaxe": "Battleaxe",
+  "item.medievalcombat.mace": "Mace",
+  "item.medievalcombat.spear": "Spear",
+  "item.medievalcombat.dagger": "Dagger",
   "key.medievalcombat.status": "View combatant status",
   "key.medievalcombat.attack_left": "Directional attack: left",
   "key.medievalcombat.attack_right": "Directional attack: right",
