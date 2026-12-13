@@ -86,8 +86,13 @@ public final class CombatNetwork {
                 DamageType type = attack == AttackDirection.THRUST ? DamageType.PIERCING : DamageType.CUTTING;
                 DamageResult result = CombatResolver.resolve(6.0D, type, attack, targetGuard,
                         ArmorProfile.NONE, region);
-                if (result.finalDamage() > 0.0D)
-                    livingTarget.hurt(player.damageSources().playerAttack(player), (float) result.finalDamage());
+                if (result.finalDamage() > 0.0D) {
+                    boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
+                            (float) result.finalDamage());
+                    if (applied && livingTarget.isAlive()) {
+                        FunctionalInjuryEffects.apply(livingTarget, region, result.finalDamage());
+                    }
+                }
             });
             context.setPacketHandled(true);
         }
