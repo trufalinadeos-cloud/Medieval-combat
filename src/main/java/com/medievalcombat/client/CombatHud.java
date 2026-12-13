@@ -18,7 +18,7 @@ public final class CombatHud {
 
     @SubscribeEvent
     public static void onRenderOverlay(RenderGuiOverlayEvent.Post event) {
-        if (!ClientCombatControls.isHoldingLongsword()) return;
+        if (!ClientCombatControls.isHoldingCombatWeapon()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.options.hideGui) return;
 
