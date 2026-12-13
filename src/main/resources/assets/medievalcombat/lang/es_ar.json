@@ -1,6 +1,11 @@
 {
   "item.medievalcombat.longsword": "Espada larga",
   "item.medievalcombat.warhammer": "Martillo de guerra",
+  "key.medievalcombat.guard_left": "Guardia direccional: izquierda",
+  "key.medievalcombat.guard_right": "Guardia direccional: derecha",
+  "key.medievalcombat.guard_overhead": "Guardia direccional: alta",
+  "key.medievalcombat.guard_front": "Guardia direccional: frontal",
+  "key.medievalcombat.guard_clear": "Liberar guardia",
   "key.medievalcombat.status": "Ver estado del combatiente",
   "key.medievalcombat.attack_left": "Ataque direccional: izquierda",
   "key.medievalcombat.attack_right": "Ataque direccional: derecha",
