@@ -1,20 +1,19 @@
-# Motor de combate 0.1 — prototipo lógico
+# Motor de combate 0.1 — primera integración
 
 ## Incluido
 - Categorías de daño cortante, contundente y perforante.
 - Direcciones de ataque y estados básicos del combate.
 - Perfil de protección configurable por tipo de daño.
 - Resolución determinista de daño con guardia direccional simplificada.
-- La protección contundente reduce el golpe directo, pero transmite una fracción configurable de energía.
+- Espada larga registrada en Creativo > Combate.
+- Controles configurables para cuatro direcciones de ataque y cuatro guardias.
+- Envío de órdenes cliente-servidor; el servidor valida la espada, busca el objetivo y aplica el daño resuelto.
 
-## Objeto de prueba
-Se registra una espada larga de hierro en la pestaña Creativo > Combate, con modelo y textura provisional de 16×16 píxeles. Sus estadísticas son las de un objeto inicial de prueba; todavía usa el sistema de combate vanilla.
+## Alcance de la integración
+Los ataques son solicitudes explícitas del cliente procesadas por el servidor. El primer prototipo usa una selección de objetivo de 3,75 bloques y un daño base fijo de 6 puntos. Las guardias se almacenan por jugador durante la sesión y reducen el daño según la dirección.
 
 ## Límites actuales
-Este paquete todavía no está conectado a eventos de Minecraft. No añade armas, controles, animaciones, hitboxes, daño por regiones anatómicas ni sincronización multijugador. Los valores son parámetros iniciales de diseño, no una simulación física validada.
+Todavía no hay ventanas de preparación/recuperación, animaciones, hitboxes anatómicas, armadura regional, cálculo de masa/inercia, escudos ni pruebas de juego multijugador. La guardia es una reducción direccional simplificada, no una colisión física. El daño usa la fuente de daño de jugador de Minecraft, por lo que las defensas vanilla siguen interviniendo después del cálculo del mod.
 
-## Próxima integración
-1. Añadir una espada larga de prueba.
-2. Conectar el resolver a un evento de impacto del servidor.
-3. Incorporar selección de dirección mediante entrada del jugador y sincronización cliente-servidor.
-4. Añadir pruebas automatizadas para las fórmulas antes de ampliar el sistema.
+## Controles
+Consultar [CONTROLS.md](CONTROLS.md). Los controles se pueden reasignar en el menú de Minecraft.

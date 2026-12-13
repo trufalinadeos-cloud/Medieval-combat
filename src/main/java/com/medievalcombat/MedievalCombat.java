@@ -1,5 +1,6 @@
 package com.medievalcombat;
 
+import com.medievalcombat.network.CombatNetwork;
 import com.medievalcombat.registry.ModItems;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -15,6 +16,7 @@ public final class MedievalCombat {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.register(modEventBus);
         modEventBus.addListener(this::addCreative);
+        CombatNetwork.register();
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
