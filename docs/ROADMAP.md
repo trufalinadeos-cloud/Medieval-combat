@@ -116,3 +116,13 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [ ] Add a swept blade collision and contact-point geometry.
 - [ ] Add bow draw-strength profiles and projectile energy.
 - [ ] Validate all controls and balance in-game.
+
+
+## 0.7 — Persistent regional injuries
+- [x] Store regional injury severity and recovery timers in entity persistent NBT.
+- [x] Increase severity and recovery time after repeated hits.
+- [x] Apply temporary movement penalties for leg injuries.
+- [x] Apply temporary weakness for arm and hand injuries.
+- [ ] Add medical items and active treatment/recovery choices.
+- [ ] Add internal injury mechanics and more detailed head/torso consequences.
+- [ ] Validate save/reload and multiplayer behavior in-game.
