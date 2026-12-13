@@ -70,6 +70,13 @@ public final class ClientCombatControls {
             minecraft.setScreen(new CombatStatusScreen());
             return;
         }
+        if (minecraft.screen == null && minecraft.player != null && isHoldingLongsword()) {
+            AttackDirection touchAttack = consumeDirectionalAttack();
+            if (touchAttack != null) {
+                minecraft.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                CombatNetwork.sendInput(touchAttack, null);
+            }
+        }
         if (minecraft.player == null || minecraft.screen != null || !isHoldingLongsword()) {
             wasRightDown = false;
             wasLeftDown = false;
@@ -125,6 +132,15 @@ public final class ClientCombatControls {
         lastMouseY = mouseY[0];
         wasLeftDown = leftDown;
         wasRightDown = rightDown;
+    }
+
+
+    private static AttackDirection consumeDirectionalAttack() {
+        if (CombatStatusKey.ATTACK_LEFT.consumeClick()) return AttackDirection.LEFT;
+        if (CombatStatusKey.ATTACK_RIGHT.consumeClick()) return AttackDirection.RIGHT;
+        if (CombatStatusKey.ATTACK_OVERHEAD.consumeClick()) return AttackDirection.OVERHEAD;
+        if (CombatStatusKey.ATTACK_THRUST.consumeClick()) return AttackDirection.THRUST;
+        return null;
     }
 
     private static AttackDirection directionFromAttackFlick(double dx, double dy) {
