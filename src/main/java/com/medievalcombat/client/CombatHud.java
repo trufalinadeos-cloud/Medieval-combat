@@ -33,7 +33,10 @@ public final class CombatHud {
                     ? ClientCombatControls.getPreviewDirection()
                     : ClientCombatControls.getSelectedGuard();
 
-        gui.drawCenteredString(minecraft.font, "RESISTENCIA", centerX, baseY - 55, GOLD);
+        String statusLabel = ClientStaminaState.getBleedingSeverity() > 0
+                ? "RESISTENCIA  •  HEMORRAGIA" : "RESISTENCIA";
+        int statusColor = ClientStaminaState.getBleedingSeverity() > 0 ? 0xFFE16A5B : GOLD;
+        gui.drawCenteredString(minecraft.font, statusLabel, centerX, baseY - 55, statusColor);
         gui.fill(centerX - 46, baseY - 42, centerX + 46, baseY - 35, PANEL);
         int staminaFill = Math.round(92.0F * com.medievalcombat.client.ClientStaminaState.get() / 100.0F);
         int staminaColor = com.medievalcombat.client.ClientStaminaState.get() < 20.0F
