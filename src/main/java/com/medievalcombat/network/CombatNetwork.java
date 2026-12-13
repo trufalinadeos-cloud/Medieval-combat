@@ -158,6 +158,10 @@ public final class CombatNetwork {
             boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
                     vanillaInput);
             if (applied) {
+                if (livingTarget.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                    CombatFeedback.impact(serverLevel, entityHit.getLocation(), type, region,
+                            finalDamage, shield.present() && shieldMultiplier < 1.0D);
+                }
                 ArmorResolver.damageArmorForHit(livingTarget, region, type, finalDamage);
                 if (shield.present() && livingTarget instanceof Player blockingPlayer) {
                     ShieldResolver.damageShield(blockingPlayer, finalDamage);
