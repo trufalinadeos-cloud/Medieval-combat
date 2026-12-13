@@ -64,3 +64,12 @@
 
 ## Principios
 Implementar la física por aproximaciones verificables. La masa, centro de masa, inercia, colisiones, torque, geometría de contacto y transferencia de energía se incorporarán gradualmente. Un hito solo se completa cuando está integrado y probado. Las integraciones con otros mods deben ser opcionales y no pueden romper el funcionamiento independiente de Medieval Combat.
+
+
+## Regional armor — initial implementation
+
+- Added server-side armor lookup by anatomical hit region.
+- Added provisional material profiles for leather, gold, chainmail, iron, diamond, netherite, and turtle shell armor.
+- Combined protection from multiple equipped pieces and preserved blunt-force transmission.
+- Coverage remains approximate; custom armor APIs and physical armor layers remain future work.
+- See `docs/REGIONAL_ARMOR.md` for the current rules and limitations.
