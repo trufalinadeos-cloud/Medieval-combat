@@ -11,7 +11,7 @@ import org.lwjgl.glfw.GLFW;
         value = net.minecraftforge.api.distmarker.Dist.CLIENT)
 public final class CombatStatusKey {
     public static final KeyMapping OPEN_STATUS = new KeyMapping(
-            "key.medievalcombat.status", GLFW.GLFW_KEY_K, "key.categories.misc");
+            "key.medievalcombat.status", GLFW.GLFW_KEY_J, "key.categories.misc");
 
     private CombatStatusKey() {}
 
