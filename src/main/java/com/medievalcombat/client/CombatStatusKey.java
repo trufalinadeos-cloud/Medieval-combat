@@ -21,6 +21,17 @@ public final class CombatStatusKey {
     public static final KeyMapping ATTACK_THRUST = new KeyMapping(
             "key.medievalcombat.attack_thrust", GLFW.GLFW_KEY_V, "key.categories.misc");
 
+    public static final KeyMapping GUARD_LEFT = new KeyMapping(
+            "key.medievalcombat.guard_left", GLFW.GLFW_KEY_G, "key.categories.misc");
+    public static final KeyMapping GUARD_RIGHT = new KeyMapping(
+            "key.medievalcombat.guard_right", GLFW.GLFW_KEY_H, "key.categories.misc");
+    public static final KeyMapping GUARD_OVERHEAD = new KeyMapping(
+            "key.medievalcombat.guard_overhead", GLFW.GLFW_KEY_B, "key.categories.misc");
+    public static final KeyMapping GUARD_FRONT = new KeyMapping(
+            "key.medievalcombat.guard_front", GLFW.GLFW_KEY_N, "key.categories.misc");
+    public static final KeyMapping GUARD_CLEAR = new KeyMapping(
+            "key.medievalcombat.guard_clear", GLFW.GLFW_KEY_M, "key.categories.misc");
+
     private CombatStatusKey() {}
 
     @SubscribeEvent
@@ -30,5 +41,10 @@ public final class CombatStatusKey {
         event.register(ATTACK_RIGHT);
         event.register(ATTACK_OVERHEAD);
         event.register(ATTACK_THRUST);
+        event.register(GUARD_LEFT);
+        event.register(GUARD_RIGHT);
+        event.register(GUARD_OVERHEAD);
+        event.register(GUARD_FRONT);
+        event.register(GUARD_CLEAR);
     }
 }
