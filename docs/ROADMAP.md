@@ -12,24 +12,24 @@
 - [x] Espada larga registrada.
 - [x] Primer enlace cliente-servidor para ataques direccionales y guardias.
 - [x] Controles de ataque y guardia mediante gestos del mouse.
-- [ ] Pruebas automatizadas y validación dentro del juego.
+- [x] Clasificación anatómica aproximada por punto de impacto.
+- [x] Daño inicial diferenciado entre corte y estocada perforante.
+- [x] Señal visual de ataque mediante animación nativa de brazo.
+- [ ] Pruebas dentro del juego, hitboxes reales y balance.
 
 ## Hitos
-
 ### 0.1 — Motor básico de combate
-- [x] Tipos de daño cortante, contundente y perforante.
+- [x] Tipos de daño cortante, contundente y perforante en el modelo.
 - [x] Resolución lógica de daño y guardia direccional.
-- [x] Espada larga de prueba.
-- [x] Ataques con clic izquierdo + gesto direccional.
-- [x] Guardias con clic derecho + gesto direccional.
-- [x] Solicitudes procesadas por el servidor.
-- [ ] Pruebas dentro del juego y balance.
+- [x] Espada larga y ataques/guardias direccionales.
+- [x] Daño conectado al servidor.
+- [ ] Pruebas dentro del juego.
 
 ### 0.2 — Colisiones y anatomía
-- [ ] Regiones anatómicas diferenciadas.
-- [ ] Geometría de contacto y detección de colisiones.
-- [ ] Masa efectiva e impulso iniciales.
-- [ ] Daño funcional básico.
+- [x] Clasificación inicial de cabeza, cuello, torso, brazos, manos y piernas.
+- [ ] Hitboxes anatómicas independientes y geometría de contacto real.
+- [ ] Masa efectiva, impulso y colisiones.
+- [ ] Daño funcional persistente.
 
 ### 0.3 — Armaduras y materiales
 - [ ] Protección por región y capas.
@@ -38,17 +38,17 @@
 - [ ] Transmisión de energía e impactos residuales.
 
 ### 0.4 — Escudos
-- [ ] Masa, material y cobertura.
-- [ ] Bloqueo direccional y transferencia de energía.
+- [ ] Masa, material, cobertura y transferencia de energía.
 
 ### 0.5 — Armas a distancia
 - [ ] Arcos con fuerzas de tensado distintas.
 - [ ] Ballestas y proyectiles.
 
-### 0.6 — Presentación
-- [ ] Animaciones de combate.
-- [ ] Perspectiva en primera persona.
-- [ ] Sincronización visual cliente-servidor.
+### 0.6 — Animaciones
+- [x] Primera señal visual con swing nativo de Minecraft.
+- [ ] Animaciones direccionales personalizadas.
+- [ ] Sincronización visual para otros jugadores.
+- [ ] Primera persona y animaciones de guardia.
 
 ### 0.7 — Inteligencia artificial
 - [ ] Oponentes humanoides con guardias y ataques.
@@ -56,10 +56,7 @@
 
 ### 1.0 — Integración
 - [ ] Pruebas de compatibilidad.
-- [ ] Balance y rendimiento.
-- [ ] Documentación y publicación.
+- [ ] Balance, rendimiento y documentación.
 
-## Principios de simulación
-Implementar la física por aproximaciones verificables. La masa, el centro de masa, la inercia, las colisiones, el torque, la geometría de contacto y la transferencia de energía se incorporarán gradualmente.
-
-Un hito solo se marca como completado cuando sus funciones están implementadas, integradas y probadas.
+## Principios
+Implementar la física por aproximaciones verificables. La masa, centro de masa, inercia, colisiones, torque, geometría de contacto y transferencia de energía se incorporarán gradualmente. Un hito solo se completa cuando está integrado y probado.

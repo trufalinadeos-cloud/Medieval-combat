@@ -7,6 +7,7 @@ public record DamageResult(
         double finalDamage,
         DamageType damageType,
         AttackDirection attackDirection,
+        BodyRegion bodyRegion,
         boolean directionallyBlocked
 ) {
 }

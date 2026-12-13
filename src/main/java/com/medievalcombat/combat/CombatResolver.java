@@ -1,69 +1,41 @@
 package com.medievalcombat.combat;
 
-/**
- * Deterministic first-pass combat calculations.
- *
- * This is a domain model only: it is not yet connected to Minecraft hit events,
- * registered weapons, player input, or network synchronization.
- */
+/** Deterministic first-pass combat calculations. */
 public final class CombatResolver {
-    private static final double MATCHING_GUARD_MULTIPLIER = 0.25;
-    private static final double ADJACENT_GUARD_MULTIPLIER = 0.65;
+    private static final double MATCHING_GUARD_MULTIPLIER = 0.25D;
+    private static final double ADJACENT_GUARD_MULTIPLIER = 0.65D;
 
-    private CombatResolver() {
+    private CombatResolver() {}
+
+    public static DamageResult resolve(double incomingDamage, DamageType damageType,
+            AttackDirection attackDirection, AttackDirection guardDirection, ArmorProfile armor) {
+        return resolve(incomingDamage, damageType, attackDirection, guardDirection, armor, BodyRegion.UNKNOWN);
     }
 
-    public static DamageResult resolve(
-            double incomingDamage,
-            DamageType damageType,
-            AttackDirection attackDirection,
-            AttackDirection guardDirection,
-            ArmorProfile armor
-    ) {
-        if (!Double.isFinite(incomingDamage) || incomingDamage < 0.0) {
+    public static DamageResult resolve(double incomingDamage, DamageType damageType,
+            AttackDirection attackDirection, AttackDirection guardDirection, ArmorProfile armor,
+            BodyRegion bodyRegion) {
+        if (!Double.isFinite(incomingDamage) || incomingDamage < 0.0D)
             throw new IllegalArgumentException("incomingDamage must be finite and non-negative");
-        }
-        if (damageType == null || attackDirection == null || armor == null) {
-            throw new IllegalArgumentException("damageType, attackDirection and armor are required");
-        }
+        if (damageType == null || attackDirection == null || armor == null || bodyRegion == null)
+            throw new IllegalArgumentException("damageType, attackDirection, armor and bodyRegion are required");
 
         double resistance = armor.resistanceFor(damageType);
-        double afterArmor;
-
-        if (damageType == DamageType.BLUNT) {
-            // Armor reduces the direct blow but transmits part of its energy.
-            afterArmor = incomingDamage * (
-                    (1.0 - resistance) + resistance * armor.bluntTransmission()
-            );
-        } else {
-            afterArmor = incomingDamage * (1.0 - resistance);
-        }
-
+        double afterArmor = damageType == DamageType.BLUNT
+                ? incomingDamage * ((1.0D - resistance) + resistance * armor.bluntTransmission())
+                : incomingDamage * (1.0D - resistance);
         boolean blocked = guardDirection != null && guardDirection == attackDirection;
-        double guardMultiplier = guardMultiplier(attackDirection, guardDirection);
-        double finalDamage = afterArmor * guardMultiplier;
+        double finalDamage = afterArmor * guardMultiplier(attackDirection, guardDirection)
+                * bodyRegion.damageMultiplier();
 
-        return new DamageResult(
-                incomingDamage,
-                afterArmor,
-                finalDamage,
-                damageType,
-                attackDirection,
-                blocked
-        );
+        return new DamageResult(incomingDamage, afterArmor, finalDamage, damageType,
+                attackDirection, bodyRegion, blocked);
     }
 
     private static double guardMultiplier(AttackDirection attack, AttackDirection guard) {
-        if (guard == null) {
-            return 1.0;
-        }
-        if (attack == guard) {
-            return MATCHING_GUARD_MULTIPLIER;
-        }
-        if (isAdjacent(attack, guard)) {
-            return ADJACENT_GUARD_MULTIPLIER;
-        }
-        return 1.0;
+        if (guard == null) return 1.0D;
+        if (attack == guard) return MATCHING_GUARD_MULTIPLIER;
+        return isAdjacent(attack, guard) ? ADJACENT_GUARD_MULTIPLIER : 1.0D;
     }
 
     private static boolean isAdjacent(AttackDirection attack, AttackDirection guard) {
