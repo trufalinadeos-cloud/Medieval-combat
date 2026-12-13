@@ -113,7 +113,13 @@ public final class CombatNetwork {
         BodyRegion region = AnatomyResolver.resolve(target, entityHit.getLocation());
         AttackDirection targetGuard = target instanceof Player targetPlayer
                 ? GUARDS.get(targetPlayer.getUUID()) : null;
-        DamageType type = attack == AttackDirection.THRUST ? DamageType.PIERCING : DamageType.CUTTING;
+        ShieldProfile shield = target instanceof Player targetPlayer
+                ? ShieldResolver.resolve(targetPlayer) : ShieldProfile.NONE;
+        DamageType type = switch (attack) {
+            case THRUST -> DamageType.PIERCING;
+            case FRONT -> DamageType.BLUNT; // A short pommel/guard bash.
+            default -> DamageType.CUTTING;
+        };
         // The first physics pass estimates effective mass, impact energy, impulse
         // and torque. Player movement contributes a small amount to swing speed.
         double movementSpeed = player.getDeltaMovement().horizontalDistance();
@@ -127,16 +133,22 @@ public final class CombatNetwork {
             default -> 0.18D;
         };
         CombatPhysics.Impact impact = CombatPhysics.calculate(1.45D, swingSpeed, targetMass, contactOffset);
-        DamageResult result = CombatResolver.resolve(6.0D * impact.damageMultiplier(), type, attack, targetGuard,
+        // A shield replaces the ordinary weapon guard calculation and adds
+        // its own directional coverage and blunt-energy transmission.
+        AttackDirection weaponGuard = shield.present() ? null : targetGuard;
+        DamageResult result = CombatResolver.resolve(6.0D * impact.damageMultiplier(), type, attack, weaponGuard,
                 ArmorResolver.resolve(livingTarget, region), region);
-        if (result.finalDamage() > 0.0D) {
+        double shieldMultiplier = shield.present()
+                ? ShieldResolver.damageMultiplier(shield, attack, targetGuard, type) : 1.0D;
+        double finalDamage = result.finalDamage() * shieldMultiplier;
+        if (finalDamage > 0.0D) {
             boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
-                    (float) result.finalDamage());
+                    (float) finalDamage);
             if (applied) {
                 Vec3 push = player.getLookAngle();
                 livingTarget.knockback(impact.knockbackStrength(), -push.x, -push.z);
                 if (livingTarget.isAlive()) {
-                    FunctionalInjuryEffects.apply(livingTarget, region, result.finalDamage());
+                    FunctionalInjuryEffects.apply(livingTarget, region, finalDamage);
                 }
             }
         }
