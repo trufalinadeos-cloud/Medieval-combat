@@ -26,20 +26,25 @@ public final class CombatHud {
         int centerX = event.getWindow().getGuiScaledWidth() / 2;
         int baseY = event.getWindow().getGuiScaledHeight() - 54;
 
-        AttackDirection active = ClientCombatControls.getPreviewDirection() != null
-                ? ClientCombatControls.getPreviewDirection()
-                : ClientCombatControls.getSelectedGuard();
+        boolean attackMode = ClientCombatControls.isSelectingAttack();
+        AttackDirection active = attackMode
+                ? ClientCombatControls.getAttackPreview()
+                : ClientCombatControls.getPreviewDirection() != null
+                    ? ClientCombatControls.getPreviewDirection()
+                    : ClientCombatControls.getSelectedGuard();
 
         gui.fill(centerX - 62, baseY - 30, centerX + 62, baseY + 43, PANEL);
         gui.fill(centerX - 62, baseY - 30, centerX + 62, baseY - 28, GOLD);
-        gui.drawCenteredString(minecraft.font, Component.literal("GUARDIA"), centerX, baseY - 24, GOLD);
+        gui.drawCenteredString(minecraft.font, Component.literal(attackMode ? "ATAQUE" : "GUARDIA"), centerX, baseY - 24, GOLD);
 
         drawDirection(gui, minecraft, centerX - 32, baseY + 1, "←", AttackDirection.LEFT, active);
         drawDirection(gui, minecraft, centerX, baseY - 13, "↑", AttackDirection.OVERHEAD, active);
         drawDirection(gui, minecraft, centerX + 32, baseY + 1, "→", AttackDirection.RIGHT, active);
         drawDirection(gui, minecraft, centerX, baseY + 16, "↓", AttackDirection.FRONT, active);
 
-        if (ClientCombatControls.isSelectingGuard()) {
+        if (attackMode) {
+            gui.drawCenteredString(minecraft.font, "MOVÉ Y SOLTÁ PARA ATACAR", centerX, baseY + 47, 0xFFFFFFFF);
+        } else if (ClientCombatControls.isSelectingGuard()) {
             gui.drawCenteredString(minecraft.font, "MOVÉ PARA ELEGIR", centerX, baseY + 47, 0xFFFFFFFF);
         } else {
             gui.drawCenteredString(minecraft.font, "J  ESTADO", centerX, baseY + 47, 0xFFBDB5A7);
