@@ -204,4 +204,8 @@ public final class DirectionalCombatAnimation {
     private static float clamp(float value) {
         return Math.max(0.0F, Math.min(1.0F, value));
     }
+
+    private static float clamp(float value, float min, float max) {
+        return Math.max(min, Math.min(max, value));
+    }
 }
