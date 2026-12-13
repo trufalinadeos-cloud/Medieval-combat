@@ -4,7 +4,9 @@ package com.medievalcombat.combat;
 public record RangedWeaponProfile(double drawForcePounds, double projectileVelocityMultiplier,
         double damageMultiplier, double weaponMassKg) {
     public static final RangedWeaponProfile LONGBOW =
-            new RangedWeaponProfile(95.0D, 1.18D, 1.12D, 1.10D);
+            new RangedWeaponProfile(95.0D, 1.24D, 1.18D, 1.10D);
+    public static final RangedWeaponProfile CROSSBOW =
+            new RangedWeaponProfile(150.0D, 1.34D, 1.42D, 3.20D);
 
     public RangedWeaponProfile {
         if (!positive(drawForcePounds) || !positive(projectileVelocityMultiplier)
