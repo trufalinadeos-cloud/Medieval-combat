@@ -160,6 +160,10 @@ public final class CombatNetwork {
             boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
                     vanillaInput);
             if (applied) {
+                ArmorResolver.damageArmorForHit(livingTarget, region, type, finalDamage);
+                if (shield.present() && livingTarget instanceof Player blockingPlayer) {
+                    ShieldResolver.damageShield(blockingPlayer, finalDamage);
+                }
                 Vec3 push = player.getLookAngle();
                 livingTarget.knockback(Math.min(0.75D, impact.knockbackStrength() * weapon.knockbackScale()), -push.x, -push.z);
                 if (livingTarget.isAlive()) {
