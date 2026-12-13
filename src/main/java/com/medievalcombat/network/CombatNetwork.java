@@ -78,7 +78,8 @@ public final class CombatNetwork {
             CombatStaminaManager.regenerate(online, GUARDS.containsKey(online.getUUID()));
             if (staminaSyncCounter % 5 == 0) {
                 CHANNEL.send(PacketDistributor.PLAYER.with(() -> online),
-                        new StaminaSyncPacket((float) CombatStaminaManager.get(online)));
+                        new StaminaSyncPacket((float) CombatStaminaManager.get(online),
+                                BleedingManager.severity(online)));
             }
         }
         if (ACTIVE_ATTACKS.isEmpty()) return;
@@ -174,18 +175,19 @@ public final class CombatNetwork {
     }
 
 
-    private record StaminaSyncPacket(float stamina) {
+    private record StaminaSyncPacket(float stamina, int bleedingSeverity) {
         private static void encode(StaminaSyncPacket packet, FriendlyByteBuf buffer) {
             buffer.writeFloat(packet.stamina);
+            buffer.writeVarInt(packet.bleedingSeverity);
         }
         private static StaminaSyncPacket decode(FriendlyByteBuf buffer) {
-            return new StaminaSyncPacket(buffer.readFloat());
+            return new StaminaSyncPacket(buffer.readFloat(), buffer.readVarInt());
         }
         private static void handle(StaminaSyncPacket packet,
                 Supplier<net.minecraftforge.network.NetworkEvent.Context> contextSupplier) {
             var context = contextSupplier.get();
             context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                    () -> () -> com.medievalcombat.client.ClientStaminaState.set(packet.stamina)));
+                    () -> () -> com.medievalcombat.client.ClientStaminaState.set(packet.stamina, packet.bleedingSeverity)));
             context.setPacketHandled(true);
         }
     }
