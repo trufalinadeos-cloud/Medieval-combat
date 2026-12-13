@@ -27,6 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Mod.EventBusSubscriber(modid = MedievalCombat.MOD_ID)
 public final class CombatNetwork {
     private static final String PROTOCOL = "1";
+    private static final int UNCHANGED = -2;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(MedievalCombat.MOD_ID, "combat"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -46,11 +47,16 @@ public final class CombatNetwork {
         registered = true;
     }
 
+    /**
+     * A null guard paired with an attack means "leave the current guard unchanged".
+     * A packet with both fields null explicitly clears the guard.
+     */
     public static void sendInput(AttackDirection attack, AttackDirection guard) {
-        CHANNEL.sendToServer(new CombatInputPacket(
-                attack == null ? -1 : attack.ordinal(),
-                guard == null ? -1 : guard.ordinal()
-        ));
+        int attackId = attack == null ? -1 : attack.ordinal();
+        int guardId = attack != null && guard == null
+                ? UNCHANGED
+                : guard == null ? -1 : guard.ordinal();
+        CHANNEL.sendToServer(new CombatInputPacket(attackId, guardId));
     }
 
     @SubscribeEvent
@@ -74,9 +80,11 @@ public final class CombatNetwork {
                 ServerPlayer player = context.getSender();
                 if (player == null) return;
 
-                AttackDirection guard = directionFromId(packet.guardDirection);
-                if (guard == null) GUARDS.remove(player.getUUID());
-                else GUARDS.put(player.getUUID(), guard);
+                if (packet.guardDirection != UNCHANGED) {
+                    AttackDirection guard = directionFromId(packet.guardDirection);
+                    if (guard == null) GUARDS.remove(player.getUUID());
+                    else GUARDS.put(player.getUUID(), guard);
+                }
 
                 AttackDirection attack = directionFromId(packet.attackDirection);
                 if (attack == null || !player.getMainHandItem().is(com.medievalcombat.registry.ModItems.LONGSWORD.get())) {

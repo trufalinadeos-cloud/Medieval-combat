@@ -67,13 +67,13 @@ public final class ClientCombatControls {
         }
 
         if (!leftDown && wasLeftDown) {
-            AttackDirection direction = directionFromFlick(leftDeltaX, leftDeltaY);
+            AttackDirection direction = directionFromFlick(leftDeltaX, leftDeltaY, false);
             if (direction != null) CombatNetwork.sendInput(direction, null);
         }
 
         if (!rightDown && wasRightDown) {
             // A short right-click without a directional flick clears the guard.
-            AttackDirection guard = directionFromFlick(rightDeltaX, rightDeltaY);
+            AttackDirection guard = directionFromFlick(rightDeltaX, rightDeltaY, true);
             CombatNetwork.sendInput(null, guard);
         }
 
@@ -83,15 +83,14 @@ public final class ClientCombatControls {
         wasRightDown = rightDown;
     }
 
-    private static AttackDirection directionFromFlick(double dx, double dy) {
+    private static AttackDirection directionFromFlick(double dx, double dy, boolean guardGesture) {
         final double threshold = 8.0D;
         if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return null;
 
         if (Math.abs(dx) > Math.abs(dy)) {
             return dx < 0.0D ? AttackDirection.LEFT : AttackDirection.RIGHT;
         }
-        // Moving the mouse upward performs an overhead strike/guard;
-        // moving it downward performs a thrust/front-line action.
-        return dy < 0.0D ? AttackDirection.OVERHEAD : AttackDirection.THRUST;
+        if (dy < 0.0D) return AttackDirection.OVERHEAD;
+        return guardGesture ? AttackDirection.FRONT : AttackDirection.THRUST;
     }
 }

@@ -11,7 +11,7 @@
 - Envío de órdenes cliente-servidor; el servidor valida la espada, busca el objetivo y aplica el daño resuelto.
 
 ## Direcciones
-Movimiento horizontal hacia la izquierda/derecha selecciona esos lados. Movimiento hacia arriba selecciona ataque descendente/guardia alta; movimiento hacia abajo selecciona estocada/guardia frontal. Un clic derecho sin gesto direccional despeja la guardia.
+Movimiento horizontal hacia la izquierda/derecha selecciona esos lados. Movimiento hacia arriba selecciona ataque descendente/guardia alta. Movimiento hacia abajo selecciona estocada con clic izquierdo y guardia frontal con clic derecho. Un clic derecho sin gesto direccional despeja la guardia. La guardia seleccionada permanece activa hasta cambiarla o despejarla.
 
 ## Límites actuales
 El prototipo usa selección de objetivo por la mira a 3,75 bloques y daño base fijo de 6 puntos. La guardia es una reducción direccional simplificada, no una colisión física. No están implementadas todavía ventanas de preparación/recuperación, animaciones, hitboxes anatómicas, armadura regional, masa/inercia ni pruebas dentro del juego.
