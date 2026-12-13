@@ -58,7 +58,8 @@ public final class ClientCombatControls {
             lastMouseY = y[0];
         } else {
             // Touch controls and non-mouse input use a reliable frontal attack.
-            DirectionalCombatAnimation.start(AttackDirection.FRONT);\n            CombatNetwork.sendInput(AttackDirection.FRONT, null);
+            DirectionalCombatAnimation.start(AttackDirection.FRONT);
+            CombatNetwork.sendInput(AttackDirection.FRONT, null);
         }
     }
 
@@ -102,7 +103,9 @@ public final class ClientCombatControls {
                 attackPreview = directionFromAttackFlick(attackDeltaX, attackDeltaY);
             } else {
                 AttackDirection attack = directionFromAttackFlick(attackDeltaX, attackDeltaY);
-                AttackDirection committedAttack = attack == null ? AttackDirection.FRONT : attack;\n                DirectionalCombatAnimation.start(committedAttack);\n                CombatNetwork.sendInput(committedAttack, null);
+                AttackDirection committedAttack = attack == null ? AttackDirection.FRONT : attack;
+                DirectionalCombatAnimation.start(committedAttack);
+                CombatNetwork.sendInput(committedAttack, null);
                 pendingMouseAttack = false;
                 attackPreview = null;
             }
@@ -134,7 +137,6 @@ public final class ClientCombatControls {
         wasLeftDown = leftDown;
         wasRightDown = rightDown;
     }
-
 
     private static AttackDirection consumeDirectionalAttack() {
         if (CombatStatusKey.ATTACK_LEFT.consumeClick()) return AttackDirection.LEFT;
