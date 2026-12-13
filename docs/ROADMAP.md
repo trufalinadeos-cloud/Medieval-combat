@@ -12,6 +12,7 @@
 - [x] Espada larga registrada.
 - [x] Primer enlace cliente-servidor para ataques direccionales y guardias.
 - [x] Controles de ataque y guardia mediante gestos del mouse.
+- [x] Ataques direccionales mediante asignaciones de teclas compatibles con botones virtuales táctiles (Z/X/C/V); falta validar en Zalith.
 - [x] Clasificación anatómica aproximada por punto de impacto.
 - [x] Daño inicial diferenciado entre corte y estocada perforante.
 - [x] Señal visual de ataque mediante animación nativa de brazo.
@@ -81,7 +82,8 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 
 - Added an in-game directional guard indicator while holding the longsword.
 - Mouse guard flick previews the selected direction on the HUD and highlights the active guard after release.
-- Touch-based directional selection and a fully animated For Honor-style reticle remain future work.
+- Added four configurable directional attack key mappings intended for virtual touch buttons in Android launchers (Z/X/C/V defaults).
+- The HUD displays the four shortcuts. Actual button mapping and behavior still require in-game validation in Zalith; native swipe recognition is not claimed.
 - See `docs/DIRECTIONAL_HUD.md`.
 
 
