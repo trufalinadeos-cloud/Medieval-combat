@@ -36,8 +36,6 @@ import java.util.function.Supplier;
 public final class CombatNetwork {
     private static final String PROTOCOL = "1";
     private static final int UNCHANGED = -2;
-    private static final int WINDUP_TICKS = 4;
-    private static final int RECOVERY_TICKS = 8;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(MedievalCombat.MOD_ID, "combat"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -98,7 +96,7 @@ public final class CombatNetwork {
                 if (attack.windupRemaining <= 0) {
                     resolveAttack(player, attack.direction);
                     attack.impactResolved = true;
-                    attack.recoveryRemaining = RECOVERY_TICKS;
+                    attack.recoveryRemaining = attack.recoveryTicks;
                 }
             } else {
                 attack.recoveryRemaining--;
@@ -192,12 +190,17 @@ public final class CombatNetwork {
 
     private static final class PendingAttack {
         private final AttackDirection direction;
-        private int windupRemaining = WINDUP_TICKS;
+        private final int recoveryTicks;
+        private int windupRemaining;
         private int recoveryRemaining;
         private boolean impactResolved;
 
-        private PendingAttack(AttackDirection direction) {
+        private PendingAttack(AttackDirection direction, WeaponProfile weapon) {
             this.direction = direction;
+            this.windupRemaining = Math.max(2, Math.min(8,
+                    (int) Math.round(2.0D + weapon.massKg() * 1.5D)));
+            this.recoveryTicks = Math.max(5, Math.min(16,
+                    (int) Math.round(4.0D + weapon.massKg() * 3.0D)));
         }
     }
 
@@ -247,7 +250,7 @@ public final class CombatNetwork {
                 WeaponProfile weapon = WeaponProfile.resolve(player.getMainHandItem());
                 if (attack == null || weapon == null || ACTIVE_ATTACKS.containsKey(player.getUUID())) return;
                 if (!CombatStaminaManager.tryConsume(player, weapon, attack)) return;
-                ACTIVE_ATTACKS.put(player.getUUID(), new PendingAttack(attack));
+                ACTIVE_ATTACKS.put(player.getUUID(), new PendingAttack(attack, weapon));
             });
             context.setPacketHandled(true);
         }
