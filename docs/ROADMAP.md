@@ -24,7 +24,7 @@
 - [x] Tipos de daño cortante, contundente y perforante.
 - [x] Perfil de armadura con respuestas diferenciadas.
 - [x] Resolución lógica de daño y guardia direccional simplificada.
-- [ ] Espada larga registrada como objeto.
+- [x] Espada larga registrada como objeto de prueba (todavía usa daño vanilla).
 - [ ] Detección de impactos integrada con Minecraft.
 - [ ] Controles direccionales reales.
 - [ ] Pruebas dentro del juego.
