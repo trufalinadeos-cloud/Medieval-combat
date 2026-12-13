@@ -74,6 +74,7 @@ public final class ClientCombatControls {
             AttackDirection touchAttack = consumeDirectionalAttack();
             if (touchAttack != null) {
                 minecraft.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                DirectionalCombatAnimation.start(touchAttack);
                 CombatNetwork.sendInput(touchAttack, null);
             }
         }
