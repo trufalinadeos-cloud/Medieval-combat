@@ -46,6 +46,10 @@ public final class ClientCombatControls {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen == null && CombatStatusKey.OPEN_STATUS.consumeClick()) {
+            minecraft.setScreen(new CombatStatusScreen());
+            return;
+        }
         if (minecraft.player == null || minecraft.screen != null || !isHoldingLongsword()) {
             wasRightDown = false;
             previewDirection = null;
