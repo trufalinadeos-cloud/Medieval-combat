@@ -23,6 +23,8 @@ public final class MedievalCombat {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(ModItems.LONGSWORD.get());
             event.accept(ModItems.WARHAMMER.get());
+            event.accept(ModItems.LONGBOW.get());
+            event.accept(ModItems.CROSSBOW.get());
         }
     }
 }
