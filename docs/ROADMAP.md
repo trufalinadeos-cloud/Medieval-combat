@@ -183,3 +183,14 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [ ] Añadir tratamiento de heridas profundas, infección y recuperación asistida.
 - [ ] Añadir indicación visual sincronizada de hemorragia en el HUD/estado.
 - [ ] Validar el balance de hemorragia y tratamiento dentro del juego.
+
+
+## 1.3 — Combat feedback and damage integration
+- [x] Add server-authoritative stamina costs and regeneration.
+- [x] Synchronize stamina and bleeding severity to the HUD/status screen.
+- [x] Add persistent external bleeding for severe cutting and piercing hits.
+- [x] Make bandages reduce bleeding before treating regional injuries.
+- [x] Require active shield use before applying shield protection.
+- [x] Compensate for Minecraft's vanilla armor pass after regional armor resolution to avoid applying armor twice.
+- [ ] Tune stamina, bleeding, armor and shield values in real gameplay.
+- [ ] Validate multiplayer synchronization and save/reload behavior.
