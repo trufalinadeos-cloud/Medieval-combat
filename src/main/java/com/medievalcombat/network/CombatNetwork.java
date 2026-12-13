@@ -21,6 +21,9 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Map;
 import java.util.UUID;
@@ -41,6 +44,7 @@ public final class CombatNetwork {
     private static final Map<UUID, AttackDirection> GUARDS = new ConcurrentHashMap<>();
     private static final Map<UUID, PendingAttack> ACTIVE_ATTACKS = new ConcurrentHashMap<>();
     private static boolean registered;
+    private static int staminaSyncCounter;
 
     private CombatNetwork() {}
 
@@ -48,6 +52,8 @@ public final class CombatNetwork {
         if (registered) return;
         CHANNEL.registerMessage(0, CombatInputPacket.class, CombatInputPacket::encode,
                 CombatInputPacket::decode, CombatInputPacket::handle);
+        CHANNEL.registerMessage(1, StaminaSyncPacket.class, StaminaSyncPacket::encode,
+                StaminaSyncPacket::decode, StaminaSyncPacket::handle);
         registered = true;
     }
 
@@ -67,8 +73,13 @@ public final class CombatNetwork {
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         MinecraftServer server = event.getServer();
+        staminaSyncCounter++;
         for (ServerPlayer online : server.getPlayerList().getPlayers()) {
             CombatStaminaManager.regenerate(online, GUARDS.containsKey(online.getUUID()));
+            if (staminaSyncCounter % 5 == 0) {
+                CHANNEL.send(PacketDistributor.PLAYER.with(() -> online),
+                        new StaminaSyncPacket((float) CombatStaminaManager.get(online)));
+            }
         }
         if (ACTIVE_ATTACKS.isEmpty()) return;
         ACTIVE_ATTACKS.forEach((playerId, attack) -> {
@@ -158,6 +169,23 @@ public final class CombatNetwork {
 
         private PendingAttack(AttackDirection direction) {
             this.direction = direction;
+        }
+    }
+
+
+    private record StaminaSyncPacket(float stamina) {
+        private static void encode(StaminaSyncPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeFloat(packet.stamina);
+        }
+        private static StaminaSyncPacket decode(FriendlyByteBuf buffer) {
+            return new StaminaSyncPacket(buffer.readFloat());
+        }
+        private static void handle(StaminaSyncPacket packet,
+                Supplier<net.minecraftforge.network.NetworkEvent.Context> contextSupplier) {
+            var context = contextSupplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.medievalcombat.client.ClientStaminaState.set(packet.stamina)));
+            context.setPacketHandled(true);
         }
     }
 
