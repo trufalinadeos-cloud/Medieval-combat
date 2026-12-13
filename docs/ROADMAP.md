@@ -144,3 +144,12 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [ ] Add bleeding, internal injury, infection and treatment animations.
 - [ ] Add more detailed treatment options and recovery balance.
 - [ ] Validate treatment and saved injuries in-game.
+
+
+## 1.0 — Basic creature combat reactions
+- [x] Hostile humanoid monsters retaliate against the entity that hurt them.
+- [x] Passive animals attempt to flee after being hit.
+- [x] Tamed animals do not flee from their owner.
+- [ ] Add tactical guard, weapon selection, stamina and attack timing for humanoid AI.
+- [ ] Add predator/prey distinctions, pack behavior and species-specific animal reactions.
+- [ ] Validate navigation and behavior across vanilla entity types.
