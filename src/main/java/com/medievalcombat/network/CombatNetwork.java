@@ -65,8 +65,12 @@ public final class CombatNetwork {
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || ACTIVE_ATTACKS.isEmpty()) return;
+        if (event.phase != TickEvent.Phase.END) return;
         MinecraftServer server = event.getServer();
+        for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+            CombatStaminaManager.regenerate(online, GUARDS.containsKey(online.getUUID()));
+        }
+        if (ACTIVE_ATTACKS.isEmpty()) return;
         ACTIVE_ATTACKS.forEach((playerId, attack) -> {
             ServerPlayer player = server.getPlayerList().getPlayer(playerId);
             if (player == null || !player.isAlive()) {
@@ -103,6 +107,7 @@ public final class CombatNetwork {
                 ? GUARDS.get(targetPlayer.getUUID()) : null;
         ShieldProfile shield = target instanceof Player targetPlayer
                 ? ShieldResolver.resolve(targetPlayer) : ShieldProfile.NONE;
+        if (shield.present() && targetGuard == null) targetGuard = AttackDirection.FRONT;
         DamageType type = weapon.defaultDamageType() == DamageType.BLUNT
                 ? DamageType.BLUNT
                 : switch (attack) {
@@ -176,8 +181,10 @@ public final class CombatNetwork {
                     else GUARDS.put(player.getUUID(), guard);
                 }
                 AttackDirection attack = directionFromId(packet.attackDirection);
-                if (attack == null || WeaponProfile.resolve(player.getMainHandItem()) == null) return;
-                ACTIVE_ATTACKS.putIfAbsent(player.getUUID(), new PendingAttack(attack));
+                WeaponProfile weapon = WeaponProfile.resolve(player.getMainHandItem());
+                if (attack == null || weapon == null || ACTIVE_ATTACKS.containsKey(player.getUUID())) return;
+                if (!CombatStaminaManager.tryConsume(player, weapon, attack)) return;
+                ACTIVE_ATTACKS.put(player.getUUID(), new PendingAttack(attack));
             });
             context.setPacketHandled(true);
         }
