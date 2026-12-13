@@ -1,23 +1,21 @@
 # Controles de combate — Medieval Combat
 
-El combate usa gestos con el mouse.
+## Ataque básico (mouse o controles táctiles)
+1. Equipar la espada larga.
+2. Apuntar a una entidad dentro del alcance.
+3. Usar el control de ataque de Minecraft (clic izquierdo o botón táctil de atacar).
 
-## Ataque
-1. Mantener presionado el clic izquierdo.
-2. Mover el mouse hacia la dirección deseada.
-3. Soltar el clic izquierdo para ejecutar el ataque.
+El ataque básico se envía al servidor con dirección frontal. El daño se calcula en el servidor y requiere que la mira esté sobre una entidad viva dentro de 3,75 bloques.
 
-## Guardia
+## Guardia direccional (mouse)
 1. Mantener presionado el clic derecho.
 2. Mover el mouse hacia la dirección que se quiere cubrir.
 3. Soltar el clic derecho para establecer esa guardia.
 
-## Direcciones
-- Flick hacia la izquierda: ataque/guardia izquierda.
-- Flick hacia la derecha: ataque/guardia derecha.
-- Flick hacia arriba: ataque descendente/guardia alta.
-- Flick hacia abajo: estocada con clic izquierdo; guardia frontal con clic derecho.
+- Flick hacia la izquierda: guardia izquierda.
+- Flick hacia la derecha: guardia derecha.
+- Flick hacia arriba: guardia alta.
+- Flick hacia abajo: guardia frontal.
+- Clic derecho sin movimiento: despeja la guardia actual.
 
-Un clic derecho sin movimiento direccional despeja la guardia actual. Los gestos necesitan un movimiento mínimo del mouse para evitar activaciones accidentales. Los controles solo se procesan durante el juego, no mientras hay un menú abierto.
-
-La guardia elegida permanece activa hasta que se seleccione otra o se despeje con un clic derecho sin movimiento. El servidor recibe la dirección y procesa los ataques; el cliente no aplica daño directamente. Los ataques requieren tener equipada la espada larga de Medieval Combat.
+La guardia elegida permanece activa hasta que se seleccione otra o se despeje. En esta versión, el ataque básico usa dirección frontal; los ataques direccionales avanzados quedan pendientes de adaptar a controles táctiles.
