@@ -5,12 +5,14 @@ import com.medievalcombat.combat.*;
 import com.medievalcombat.registry.ModItems;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -25,12 +27,15 @@ import java.util.function.Supplier;
 public final class CombatNetwork {
     private static final String PROTOCOL = "1";
     private static final int UNCHANGED = -2;
+    private static final int WINDUP_TICKS = 4;
+    private static final int RECOVERY_TICKS = 8;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(MedievalCombat.MOD_ID, "combat"))
             .networkProtocolVersion(() -> PROTOCOL)
             .clientAcceptedVersions(PROTOCOL::equals).serverAcceptedVersions(PROTOCOL::equals)
             .simpleChannel();
     private static final Map<UUID, AttackDirection> GUARDS = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingAttack> ACTIVE_ATTACKS = new ConcurrentHashMap<>();
     private static boolean registered;
 
     private CombatNetwork() {}
@@ -51,6 +56,64 @@ public final class CombatNetwork {
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         GUARDS.remove(event.getEntity().getUUID());
+        ACTIVE_ATTACKS.remove(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || ACTIVE_ATTACKS.isEmpty()) return;
+        MinecraftServer server = event.getServer();
+        ACTIVE_ATTACKS.forEach((playerId, attack) -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+            if (player == null || !player.isAlive()) {
+                ACTIVE_ATTACKS.remove(playerId);
+                return;
+            }
+            if (!attack.impactResolved) {
+                attack.windupRemaining--;
+                if (attack.windupRemaining <= 0) {
+                    resolveAttack(player, attack.direction);
+                    attack.impactResolved = true;
+                    attack.recoveryRemaining = RECOVERY_TICKS;
+                }
+            } else {
+                attack.recoveryRemaining--;
+                if (attack.recoveryRemaining <= 0) ACTIVE_ATTACKS.remove(playerId);
+            }
+        });
+    }
+
+    private static void resolveAttack(ServerPlayer player, AttackDirection attack) {
+        if (!player.getMainHandItem().is(ModItems.LONGSWORD.get())) return;
+        HitResult hit = player.pick(3.75D, 0.0F, false);
+        if (!(hit instanceof EntityHitResult entityHit)) return;
+        Entity target = entityHit.getEntity();
+        if (!(target instanceof LivingEntity livingTarget) || target == player || !target.isAlive()) return;
+
+        BodyRegion region = AnatomyResolver.resolve(target, entityHit.getLocation());
+        AttackDirection targetGuard = target instanceof Player targetPlayer
+                ? GUARDS.get(targetPlayer.getUUID()) : null;
+        DamageType type = attack == AttackDirection.THRUST ? DamageType.PIERCING : DamageType.CUTTING;
+        DamageResult result = CombatResolver.resolve(6.0D, type, attack, targetGuard,
+                ArmorResolver.resolve(livingTarget, region), region);
+        if (result.finalDamage() > 0.0D) {
+            boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
+                    (float) result.finalDamage());
+            if (applied && livingTarget.isAlive()) {
+                FunctionalInjuryEffects.apply(livingTarget, region, result.finalDamage());
+            }
+        }
+    }
+
+    private static final class PendingAttack {
+        private final AttackDirection direction;
+        private int windupRemaining = WINDUP_TICKS;
+        private int recoveryRemaining;
+        private boolean impactResolved;
+
+        private PendingAttack(AttackDirection direction) {
+            this.direction = direction;
+        }
     }
 
     private record CombatInputPacket(int attackDirection, int guardDirection) {
@@ -74,25 +137,8 @@ public final class CombatNetwork {
                 }
                 AttackDirection attack = directionFromId(packet.attackDirection);
                 if (attack == null || !player.getMainHandItem().is(ModItems.LONGSWORD.get())) return;
-
-                HitResult hit = player.pick(3.75D, 0.0F, false);
-                if (!(hit instanceof EntityHitResult entityHit)) return;
-                Entity target = entityHit.getEntity();
-                if (!(target instanceof LivingEntity livingTarget) || target == player || !target.isAlive()) return;
-
-                BodyRegion region = AnatomyResolver.resolve(target, entityHit.getLocation());
-                AttackDirection targetGuard = target instanceof Player targetPlayer
-                        ? GUARDS.get(targetPlayer.getUUID()) : null;
-                DamageType type = attack == AttackDirection.THRUST ? DamageType.PIERCING : DamageType.CUTTING;
-                DamageResult result = CombatResolver.resolve(6.0D, type, attack, targetGuard,
-                        ArmorResolver.resolve(livingTarget, region), region);
-                if (result.finalDamage() > 0.0D) {
-                    boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
-                            (float) result.finalDamage());
-                    if (applied && livingTarget.isAlive()) {
-                        FunctionalInjuryEffects.apply(livingTarget, region, result.finalDamage());
-                    }
-                }
+                // A player cannot start another attack during windup or recovery.
+                ACTIVE_ATTACKS.putIfAbsent(player.getUUID(), new PendingAttack(attack));
             });
             context.setPacketHandled(true);
         }
