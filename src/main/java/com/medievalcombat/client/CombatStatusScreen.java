@@ -54,6 +54,13 @@ public final class CombatStatusScreen extends Screen {
                     String.format(java.util.Locale.ROOT, "%.1f", player.getAbsorptionAmount()));
 
             y += 43;
+            if (ClientStaminaState.getInjuryCount() > 0) {
+                String injury = "Lesiones: " + ClientStaminaState.getInjuryCount()
+                        + "  •  gravedad " + ClientStaminaState.getHighestInjurySeverity() + "/3";
+                gui.fill(x, y, right - 14, y + 22, 0xCC493B24);
+                gui.drawString(this.font, injury, x + 8, y + 7, 0xFFFFD58A);
+                y += 27;
+            }
             if (ClientStaminaState.getBleedingSeverity() > 0) {
                 String bleeding = switch (ClientStaminaState.getBleedingSeverity()) {
                     case 1 -> "Hemorragia leve";
