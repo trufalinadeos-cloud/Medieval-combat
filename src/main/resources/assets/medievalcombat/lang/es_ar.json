@@ -1,3 +1,5 @@
 {
-  "item.medievalcombat.longsword": "Espada larga"
+  "item.medievalcombat.longsword": "Espada larga",
+  "key.medievalcombat.status": "Ver estado del combatiente",
+  "screen.medievalcombat.status.title": "ESTADO DEL COMBATIENTE"
 }
