@@ -14,16 +14,22 @@ import org.lwjgl.glfw.GLFW;
 @Mod.EventBusSubscriber(modid = MedievalCombat.MOD_ID, value = net.minecraftforge.api.distmarker.Dist.CLIENT)
 public final class ClientCombatControls {
     private static boolean wasRightDown;
+    private static boolean wasLeftDown;
+    private static boolean pendingMouseAttack;
     private static double lastMouseX, lastMouseY;
     private static double rightDeltaX, rightDeltaY;
+    private static double attackDeltaX, attackDeltaY;
     private static AttackDirection selectedGuard;
     private static AttackDirection previewDirection;
+    private static AttackDirection attackPreview;
 
     private ClientCombatControls() {}
 
     public static AttackDirection getSelectedGuard() { return selectedGuard; }
     public static AttackDirection getPreviewDirection() { return previewDirection; }
+    public static AttackDirection getAttackPreview() { return attackPreview; }
     public static boolean isSelectingGuard() { return wasRightDown; }
+    public static boolean isSelectingAttack() { return pendingMouseAttack; }
 
     public static boolean isHoldingLongsword() {
         Minecraft minecraft = Minecraft.getInstance();
@@ -39,7 +45,21 @@ public final class ClientCombatControls {
 
         event.setCanceled(true);
         event.setSwingHand(true);
-        CombatNetwork.sendInput(AttackDirection.FRONT, null);
+
+        long window = minecraft.getWindow().getWindow();
+        boolean mouseDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        if (mouseDown) {
+            pendingMouseAttack = true;
+            attackDeltaX = 0.0D;
+            attackDeltaY = 0.0D;
+            double[] x = new double[1], y = new double[1];
+            GLFW.glfwGetCursorPos(window, x, y);
+            lastMouseX = x[0];
+            lastMouseY = y[0];
+        } else {
+            // Touch controls and non-mouse input use a reliable frontal attack.
+            CombatNetwork.sendInput(AttackDirection.FRONT, null);
+        }
     }
 
     @SubscribeEvent
@@ -52,36 +72,68 @@ public final class ClientCombatControls {
         }
         if (minecraft.player == null || minecraft.screen != null || !isHoldingLongsword()) {
             wasRightDown = false;
+            wasLeftDown = false;
+            pendingMouseAttack = false;
             previewDirection = null;
+            attackPreview = null;
             return;
         }
 
         long window = minecraft.getWindow().getWindow();
+        boolean leftDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
         boolean rightDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
         double[] mouseX = new double[1], mouseY = new double[1];
         GLFW.glfwGetCursorPos(window, mouseX, mouseY);
+        double dx = mouseX[0] - lastMouseX;
+        double dy = mouseY[0] - lastMouseY;
+
+        if (pendingMouseAttack) {
+            if (leftDown) {
+                attackDeltaX += dx;
+                attackDeltaY += dy;
+                attackPreview = directionFromAttackFlick(attackDeltaX, attackDeltaY);
+            } else {
+                AttackDirection attack = directionFromAttackFlick(attackDeltaX, attackDeltaY);
+                CombatNetwork.sendInput(attack == null ? AttackDirection.FRONT : attack, null);
+                pendingMouseAttack = false;
+                attackPreview = null;
+            }
+        }
+
         if (rightDown && !wasRightDown) {
             rightDeltaX = 0.0D;
             rightDeltaY = 0.0D;
         }
-        double dx = mouseX[0] - lastMouseX, dy = mouseY[0] - lastMouseY;
         if (rightDown && wasRightDown) {
             rightDeltaX += dx;
             rightDeltaY += dy;
             previewDirection = directionFromFlick(rightDeltaX, rightDeltaY);
         }
-
         if (!rightDown && wasRightDown) {
             AttackDirection guard = directionFromFlick(rightDeltaX, rightDeltaY);
             if (guard != null) {
                 selectedGuard = guard;
                 CombatNetwork.sendInput(null, guard);
+            } else {
+                selectedGuard = null;
+                CombatNetwork.sendInput(null, null);
             }
             previewDirection = null;
         }
+
         lastMouseX = mouseX[0];
         lastMouseY = mouseY[0];
+        wasLeftDown = leftDown;
         wasRightDown = rightDown;
+    }
+
+    private static AttackDirection directionFromAttackFlick(double dx, double dy) {
+        final double threshold = 12.0D;
+        if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return null;
+        if (Math.abs(dx) > Math.abs(dy)) {
+            return dx < 0.0D ? AttackDirection.LEFT : AttackDirection.RIGHT;
+        }
+        return dy < 0.0D ? AttackDirection.OVERHEAD : AttackDirection.THRUST;
     }
 
     private static AttackDirection directionFromFlick(double dx, double dy) {
