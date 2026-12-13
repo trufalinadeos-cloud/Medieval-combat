@@ -10,6 +10,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.ClipContext;
@@ -150,8 +152,11 @@ public final class CombatNetwork {
                 ? ShieldResolver.damageMultiplier(shield, attack, targetGuard, type) : 1.0D;
         double finalDamage = result.finalDamage() * shieldMultiplier;
         if (finalDamage > 0.0D) {
+            // ArmorResolver already calculated the mod's regional/material result.
+            // Compensate for vanilla's later armor pass so armor is not applied twice.
+            float vanillaInput = compensateVanillaArmor(livingTarget, finalDamage);
             boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
-                    (float) finalDamage);
+                    vanillaInput);
             if (applied) {
                 Vec3 push = player.getLookAngle();
                 livingTarget.knockback(Math.min(0.75D, impact.knockbackStrength() * weapon.knockbackScale()), -push.x, -push.z);
@@ -161,6 +166,22 @@ public final class CombatNetwork {
                 }
             }
         }
+    }
+
+    private static float compensateVanillaArmor(LivingEntity target, double desiredPostArmorDamage) {
+        if (!Double.isFinite(desiredPostArmorDamage) || desiredPostArmorDamage <= 0.0D) return 0.0F;
+        float armor = target.getArmorValue();
+        float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+        double input = desiredPostArmorDamage;
+        for (int i = 0; i < 8; i++) {
+            float afterVanilla = CombatRules.getDamageAfterAbsorb((float) input, armor, toughness);
+            if (afterVanilla <= 1.0E-5F) return (float) Math.min(1000.0D, input * 2.0D);
+            double multiplier = afterVanilla / input;
+            if (multiplier >= 0.99999D) break;
+            input = desiredPostArmorDamage / multiplier;
+            input = Math.min(1000.0D, input);
+        }
+        return (float) input;
     }
 
     private static final class PendingAttack {
