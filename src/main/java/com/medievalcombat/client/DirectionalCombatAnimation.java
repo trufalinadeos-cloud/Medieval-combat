@@ -103,16 +103,38 @@ public final class DirectionalCombatAnimation {
         float impactPitch = direction == AttackDirection.OVERHEAD ? 1.05F
                 : direction == AttackDirection.THRUST ? 0.25F : 0.72F;
 
-        model.rightArm.xRot += (basePitch * anticipation + impactPitch * strike
-                + 0.18F * follow) * weightScale;
-        model.rightArm.yRot += direction == AttackDirection.THRUST
-                ? -0.12F * anticipation : side * (0.42F * anticipation - 0.24F * strike);
-        model.rightArm.zRot += side * (0.78F * anticipation - 0.58F * strike + 0.16F * follow) * weightScale;
+        float recoil = smooth(tick, 7.0F, 8.5F) * inverseSmooth(tick, 8.5F, 10.5F);
+        float recovery = smooth(tick, 10.0F, 16.0F);
+        float lateral = direction == AttackDirection.THRUST ? 0.0F : side;
+        float torsoYaw = lateral * (0.20F * anticipation - 0.13F * strike + 0.05F * follow);
+        float torsoLean = direction == AttackDirection.THRUST
+                ? -0.12F * anticipation + 0.18F * strike
+                : -0.08F * anticipation + 0.10F * strike;
+        model.body.yRot += torsoYaw * weightScale;
+        model.body.xRot += torsoLean * weightScale;
+        model.head.yRot -= torsoYaw * 0.35F;
+        model.head.xRot -= torsoLean * 0.25F;
 
-        // The off-hand counterbalances the weapon instead of remaining static.
-        model.leftArm.xRot += 0.22F * anticipation - 0.12F * strike;
-        model.leftArm.yRot -= side * 0.12F * strike;
-        model.leftArm.zRot -= side * (0.22F * anticipation - 0.10F * follow);
+        // Weapon arm: load, acceleration, contact recoil and controlled recovery.
+        model.rightArm.xRot += (basePitch * anticipation + impactPitch * strike
+                + 0.18F * follow - 0.20F * recoil) * weightScale;
+        model.rightArm.yRot += direction == AttackDirection.THRUST
+                ? -0.12F * anticipation - 0.08F * strike
+                : lateral * (0.42F * anticipation - 0.24F * strike + 0.08F * follow);
+        model.rightArm.zRot += lateral * (0.78F * anticipation - 0.58F * strike
+                + 0.16F * follow) * weightScale;
+
+        // Off-hand braces the torso and counterbalances weapon inertia.
+        model.leftArm.xRot += 0.22F * anticipation - 0.12F * strike + 0.08F * recovery;
+        model.leftArm.yRot -= lateral * (0.12F * strike + 0.06F * follow);
+        model.leftArm.zRot -= lateral * (0.22F * anticipation - 0.10F * follow);
+
+        // Subtle lower-body weight transfer makes heavy swings readable.
+        float weightShift = (0.10F * anticipation - 0.07F * strike) * weightScale;
+        model.rightLeg.xRot += weightShift;
+        model.leftLeg.xRot -= weightShift * 0.65F;
+        model.rightLeg.yRot += lateral * 0.035F * strike;
+        model.leftLeg.yRot -= lateral * 0.025F * strike;
     }
 
 
