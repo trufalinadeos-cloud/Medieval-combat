@@ -30,7 +30,7 @@ public final class ArmorResolver {
             ArmorProfile profile = profileFor(armorItem);
             remainingCut *= 1.0D - profile.cuttingResistance();
             remainingPierce *= 1.0D - profile.piercingResistance();
-            remainingBlunt *= profile.bluntTransmission();
+            remainingBlunt *= (1.0D - profile.bluntResistance()) + profile.bluntResistance() * profile.bluntTransmission();
         }
         return new ArmorProfile(1.0D - remainingCut, 1.0D,
                 1.0D - remainingPierce, clamp(remainingBlunt));
