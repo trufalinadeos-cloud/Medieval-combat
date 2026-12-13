@@ -17,6 +17,16 @@ public final class ShieldResolver {
         return activeUse.is(Items.SHIELD) ? ShieldProfile.VANILLA_WOODEN : ShieldProfile.NONE;
     }
 
+    public static void damageShield(Player player, double impactDamage) {
+        if (player == null || player.level().isClientSide || !player.isBlocking()
+                || !Double.isFinite(impactDamage) || impactDamage < 1.0D) return;
+        ItemStack activeUse = player.getUseItem();
+        if (!activeUse.is(Items.SHIELD)) return;
+        int wear = Math.max(1, Math.min(3, (int) Math.ceil(impactDamage / 7.0D)));
+        activeUse.hurtAndBreak(wear, player,
+                broken -> player.broadcastBreakEvent(player.getUsedItemHand()));
+    }
+
     public static double damageMultiplier(ShieldProfile shield, AttackDirection attack,
             AttackDirection guard, DamageType damageType) {
         if (shield == null || !shield.present() || guard == null) return 1.0D;
