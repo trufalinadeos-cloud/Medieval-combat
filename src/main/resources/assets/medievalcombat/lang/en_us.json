@@ -1,12 +1,3 @@
 {
-  "item.medievalcombat.longsword": "Longsword",
-  "key.categories.medievalcombat": "Medieval Combat",
-  "key.medievalcombat.attack_left": "Directional attack: left",
-  "key.medievalcombat.attack_right": "Directional attack: right",
-  "key.medievalcombat.attack_overhead": "Directional attack: overhead",
-  "key.medievalcombat.thrust": "Thrust",
-  "key.medievalcombat.guard_left": "Guard: left",
-  "key.medievalcombat.guard_right": "Guard: right",
-  "key.medievalcombat.guard_overhead": "Guard: overhead",
-  "key.medievalcombat.guard_front": "Guard: front"
+  "item.medievalcombat.longsword": "Longsword"
 }

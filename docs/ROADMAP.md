@@ -11,18 +11,19 @@
 - [x] Modelo lógico de daño, direcciones, estados y perfil de armadura.
 - [x] Espada larga registrada.
 - [x] Primer enlace cliente-servidor para ataques direccionales y guardias.
+- [x] Controles de ataque y guardia mediante gestos del mouse.
 - [ ] Pruebas automatizadas y validación dentro del juego.
 
 ## Hitos
 
 ### 0.1 — Motor básico de combate
-- [x] Registro del mod y configuración inicial.
 - [x] Tipos de daño cortante, contundente y perforante.
 - [x] Resolución lógica de daño y guardia direccional.
 - [x] Espada larga de prueba.
-- [x] Controles direccionales configurables.
-- [x] Solicitudes de ataque procesadas por el servidor.
-- [ ] Pruebas dentro del juego y balance de valores.
+- [x] Ataques con clic izquierdo + gesto direccional.
+- [x] Guardias con clic derecho + gesto direccional.
+- [x] Solicitudes procesadas por el servidor.
+- [ ] Pruebas dentro del juego y balance.
 
 ### 0.2 — Colisiones y anatomía
 - [ ] Regiones anatómicas diferenciadas.

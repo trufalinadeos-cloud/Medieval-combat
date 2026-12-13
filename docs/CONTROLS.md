@@ -1,18 +1,23 @@
-# Controles iniciales — Medieval Combat 0.1
+# Controles de combate — Medieval Combat
 
-Los controles se pueden reasignar desde Opciones > Controles > Medieval Combat.
+El sistema usa gestos con el mouse, sin teclas direccionales adicionales.
 
-| Acción | Tecla inicial |
-|---|---|
-| Ataque desde la izquierda | Z |
-| Ataque desde la derecha | X |
-| Ataque descendente | C |
-| Estocada | V |
-| Guardia izquierda | J |
-| Guardia derecha | K |
-| Guardia alta | L |
-| Guardia frontal | I |
+## Ataque
+1. Mantener presionado el clic izquierdo.
+2. Mover el mouse en la dirección deseada.
+3. Soltar el clic izquierdo para ejecutar el ataque.
 
-Las guardias son alternables: pulsar una dirección la activa y volver a pulsarla la desactiva. Los ataques direccionales solo se procesan mientras se sostiene la espada larga de Medieval Combat.
+## Guardia
+1. Mantener presionado el clic derecho.
+2. Mover el mouse hacia la dirección que se quiere cubrir.
+3. Soltar el clic derecho para establecer esa guardia.
 
-En esta primera integración, el servidor valida el arma, selecciona el objetivo dentro del alcance y calcula el daño con el resolver. La guardia direccional reduce el daño de ataques coincidentes o adyacentes. La protección por armadura, las hitboxes anatómicas, las animaciones y las ventanas de ataque todavía no están integradas.
+## Direcciones
+- Flick hacia la izquierda: ataque/guardia izquierda.
+- Flick hacia la derecha: ataque/guardia derecha.
+- Flick hacia arriba: ataque descendente/guardia alta.
+- Flick hacia abajo: estocada/guardia frontal.
+
+Un clic derecho sin movimiento direccional despeja la guardia actual. Los gestos necesitan un movimiento mínimo del mouse para evitar activaciones accidentales. Los controles solo se procesan durante el juego, no mientras hay un menú abierto.
+
+El servidor recibe la dirección y procesa el ataque; el cliente no aplica daño directamente. El ataque requiere tener equipada la espada larga de Medieval Combat.

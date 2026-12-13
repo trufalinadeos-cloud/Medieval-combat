@@ -13,9 +13,9 @@ public final class LongswordCombatEvents {
 
     @SubscribeEvent
     public static void onVanillaAttack(AttackEntityEvent event) {
-        if (event.getEntity().level().isClientSide) return;
+        // Cancel vanilla attack on both logical sides. The custom mouse-flick
+        // packet is the only path that applies longsword damage.
         if (event.getEntity().getMainHandItem().is(ModItems.LONGSWORD.get())) {
-            // Longsword hits are driven by the mod's directional input packet instead.
             event.setCanceled(true);
         }
     }
