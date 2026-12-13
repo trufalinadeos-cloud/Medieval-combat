@@ -54,6 +54,16 @@ public final class CombatStatusScreen extends Screen {
                     String.format(java.util.Locale.ROOT, "%.1f", player.getAbsorptionAmount()));
 
             y += 43;
+            if (ClientStaminaState.getBleedingSeverity() > 0) {
+                String bleeding = switch (ClientStaminaState.getBleedingSeverity()) {
+                    case 1 -> "Hemorragia leve";
+                    case 2 -> "Hemorragia moderada";
+                    default -> "Hemorragia grave";
+                };
+                gui.fill(x, y, right - 14, y + 22, 0xCC57251F);
+                gui.drawString(this.font, bleeding, x + 8, y + 7, 0xFFFFB1A8);
+                y += 29;
+            }
             gui.drawString(this.font, "EQUIPO", x, y, GOLD);
             y += 15;
             ItemStack weapon = player.getMainHandItem();
