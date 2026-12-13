@@ -135,3 +135,12 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [ ] Add custom arrowheads, armor penetration and projectile energy transfer.
 - [ ] Add distinct draw/release animations and validate multiplayer timing.
 - [ ] Test longbow and crossbow behavior in Minecraft and on Android.
+
+
+## 0.9 — Medical treatment first pass
+- [x] Add bandage item to reduce the most severe injury.
+- [x] Add splint item to treat leg injuries.
+- [x] Consume treatment items only when an injury is successfully treated.
+- [ ] Add bleeding, internal injury, infection and treatment animations.
+- [ ] Add more detailed treatment options and recovery balance.
+- [ ] Validate treatment and saved injuries in-game.
