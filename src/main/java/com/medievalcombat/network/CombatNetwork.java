@@ -85,7 +85,7 @@ public final class CombatNetwork {
                         ? GUARDS.get(targetPlayer.getUUID()) : null;
                 DamageType type = attack == AttackDirection.THRUST ? DamageType.PIERCING : DamageType.CUTTING;
                 DamageResult result = CombatResolver.resolve(6.0D, type, attack, targetGuard,
-                        ArmorProfile.NONE, region);
+                        ArmorResolver.resolve(livingTarget, region), region);
                 if (result.finalDamage() > 0.0D) {
                     boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
                             (float) result.finalDamage());
