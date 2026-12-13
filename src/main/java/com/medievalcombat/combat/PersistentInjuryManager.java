@@ -38,6 +38,40 @@ public final class PersistentInjuryManager {
         entity.getPersistentData().put(ROOT, root);
     }
 
+    public static boolean treatMostSevere(LivingEntity entity, boolean legsOnly) {
+        if (entity == null || entity.level().isClientSide) return false;
+        CompoundTag data = entity.getPersistentData();
+        if (!data.contains(ROOT, Tag.TAG_COMPOUND)) return false;
+        CompoundTag root = data.getCompound(ROOT);
+
+        BodyRegion selected = null;
+        int highestSeverity = 0;
+        for (BodyRegion region : BodyRegion.values()) {
+            if (region == BodyRegion.UNKNOWN) continue;
+            if (legsOnly && region != BodyRegion.LEFT_LEG && region != BodyRegion.RIGHT_LEG) continue;
+            if (!root.contains(region.name(), Tag.TAG_COMPOUND)) continue;
+            int severity = root.getCompound(region.name()).getInt("severity");
+            if (severity > highestSeverity) {
+                highestSeverity = severity;
+                selected = region;
+            }
+        }
+        if (selected == null) return false;
+
+        CompoundTag injury = root.getCompound(selected.name());
+        int severity = injury.getInt("severity") - 1;
+        int recovery = injury.getInt("remaining") - (legsOnly ? 3600 : 2400);
+        if (severity <= 0 || recovery <= 0) root.remove(selected.name());
+        else {
+            injury.putInt("severity", severity);
+            injury.putInt("remaining", recovery);
+            root.put(selected.name(), injury);
+        }
+        if (root.isEmpty()) data.remove(ROOT);
+        else data.put(ROOT, root);
+        return true;
+    }
+
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();

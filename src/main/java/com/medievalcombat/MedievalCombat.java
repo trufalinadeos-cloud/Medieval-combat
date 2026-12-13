@@ -25,6 +25,8 @@ public final class MedievalCombat {
             event.accept(ModItems.WARHAMMER.get());
             event.accept(ModItems.LONGBOW.get());
             event.accept(ModItems.CROSSBOW.get());
+            event.accept(ModItems.BANDAGE.get());
+            event.accept(ModItems.SPLINT.get());
         }
     }
 }

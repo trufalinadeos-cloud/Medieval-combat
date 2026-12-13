@@ -36,6 +36,16 @@ public final class ModItems {
             () -> new CrossbowItem(new Item.Properties().durability(465))
     );
 
+    public static final RegistryObject<Item> BANDAGE = ITEMS.register(
+            "bandage",
+            () -> new Item(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> SPLINT = ITEMS.register(
+            "splint",
+            () -> new Item(new Item.Properties().stacksTo(16))
+    );
+
     private ModItems() {
     }
 
