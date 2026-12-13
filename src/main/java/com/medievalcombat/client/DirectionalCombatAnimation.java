@@ -39,7 +39,7 @@ public final class DirectionalCombatAnimation {
     @SubscribeEvent
     public static void onRenderFirstPersonHand(RenderHandEvent event) {
         if (age < 0 || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
-                || !event.getItemStack().is(ModItems.LONGSWORD.get())) return;
+                || com.medievalcombat.combat.WeaponProfile.resolve(event.getItemStack()) == null) return;
 
         float anticipation = inverseSmooth(age + event.getPartialTick(), 0.0F, 4.0F);
         float strike = smooth(age + event.getPartialTick(), 4.0F, 8.0F);
@@ -71,7 +71,7 @@ public final class DirectionalCombatAnimation {
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (age < 0 || event.getEntity() != minecraft.player
-                || !event.getEntity().getMainHandItem().is(ModItems.LONGSWORD.get())) return;
+                || com.medievalcombat.combat.WeaponProfile.resolve(event.getEntity().getMainHandItem()) == null) return;
 
         float tick = age + event.getPartialTick();
         float anticipation = inverseSmooth(tick, 0.0F, 4.0F);
