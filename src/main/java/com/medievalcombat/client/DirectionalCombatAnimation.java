@@ -13,12 +13,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * First custom directional animation pass. It layers a short windup, strike
- * and recovery motion over vanilla rendering without replacing player models.
+ * Directional longsword animation with distinct anticipation, impact and
+ * follow-through phases. This is a procedural first-person/arm pose pass.
  */
 @Mod.EventBusSubscriber(modid = MedievalCombat.MOD_ID, value = net.minecraftforge.api.distmarker.Dist.CLIENT)
 public final class DirectionalCombatAnimation {
-    private static final int DURATION_TICKS = 12;
+    private static final int DURATION_TICKS = 16;
     private static int age = -1;
     private static AttackDirection direction = AttackDirection.FRONT;
 
@@ -41,19 +41,30 @@ public final class DirectionalCombatAnimation {
         if (age < 0 || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
                 || !event.getItemStack().is(ModItems.LONGSWORD.get())) return;
 
-        float swing = swingCurve(age + event.getPartialTick());
-        float side = direction == AttackDirection.LEFT ? -1.0F
-                : direction == AttackDirection.RIGHT ? 1.0F : 0.0F;
-        float x = direction == AttackDirection.OVERHEAD ? -0.78F * swing
-                : direction == AttackDirection.THRUST ? -0.18F * swing : 0.0F;
-        float z = side * 0.82F * swing;
-        float y = side * 0.24F * swing;
+        float anticipation = inverseSmooth(age + event.getPartialTick(), 0.0F, 4.0F);
+        float strike = smooth(age + event.getPartialTick(), 4.0F, 8.0F);
+        float follow = inverseSmooth(age + event.getPartialTick(), 8.0F, 13.0F);
+        float side = sideSign();
+
+        float roll = side * (0.18F * anticipation - 0.95F * strike + 0.25F * follow);
+        float pitch;
+        if (direction == AttackDirection.OVERHEAD) {
+            pitch = -0.95F * anticipation + 1.15F * strike + 0.12F * follow;
+        } else if (direction == AttackDirection.THRUST) {
+            pitch = -0.18F * anticipation + 0.35F * strike - 0.08F * follow;
+        } else {
+            pitch = -0.35F * anticipation + 0.65F * strike + 0.10F * follow;
+        }
+        float yaw = direction == AttackDirection.THRUST
+                ? 0.0F : side * (0.28F * anticipation - 0.22F * strike);
 
         var pose = event.getPoseStack();
-        pose.translate(0.0D, -0.035D * Math.abs(swing), 0.025D * Math.abs(swing));
-        pose.mulPose(Axis.ZP.rotation(z));
-        pose.mulPose(Axis.XP.rotation(x));
-        pose.mulPose(Axis.YP.rotation(y));
+        pose.translate(side * (-0.10D * anticipation + 0.07D * strike),
+                -0.10D * anticipation + 0.045D * follow,
+                0.12D * anticipation - 0.16D * strike + 0.04D * follow);
+        pose.mulPose(Axis.YP.rotation(yaw));
+        pose.mulPose(Axis.XP.rotation(pitch));
+        pose.mulPose(Axis.ZP.rotation(roll));
     }
 
     @SubscribeEvent
@@ -62,21 +73,45 @@ public final class DirectionalCombatAnimation {
         if (age < 0 || event.getEntity() != minecraft.player
                 || !event.getEntity().getMainHandItem().is(ModItems.LONGSWORD.get())) return;
 
-        float swing = swingCurve(age + event.getPartialTick());
-        float side = direction == AttackDirection.LEFT ? -1.0F
-                : direction == AttackDirection.RIGHT ? 1.0F : 0.0F;
+        float tick = age + event.getPartialTick();
+        float anticipation = inverseSmooth(tick, 0.0F, 4.0F);
+        float strike = smooth(tick, 4.0F, 8.0F);
+        float follow = inverseSmooth(tick, 8.0F, 13.0F);
+        float side = sideSign();
+
         PlayerModel<?> model = event.getRenderer().getModel();
-        model.rightArm.xRot += direction == AttackDirection.OVERHEAD ? -1.05F * swing
-                : direction == AttackDirection.THRUST ? -0.32F * swing : -0.18F * swing;
-        model.rightArm.yRot += side * 0.28F * swing;
-        model.rightArm.zRot += side * 0.78F * swing;
-        model.leftArm.xRot -= 0.16F * swing;
-        model.leftArm.zRot -= side * 0.18F * swing;
+        float basePitch = direction == AttackDirection.OVERHEAD ? -1.35F
+                : direction == AttackDirection.THRUST ? -0.45F : -0.80F;
+        float impactPitch = direction == AttackDirection.OVERHEAD ? 1.05F
+                : direction == AttackDirection.THRUST ? 0.25F : 0.72F;
+
+        model.rightArm.xRot += basePitch * anticipation + impactPitch * strike
+                + 0.18F * follow;
+        model.rightArm.yRot += direction == AttackDirection.THRUST
+                ? -0.12F * anticipation : side * (0.42F * anticipation - 0.24F * strike);
+        model.rightArm.zRot += side * (0.78F * anticipation - 0.58F * strike + 0.16F * follow);
+
+        // The off-hand counterbalances the weapon instead of remaining static.
+        model.leftArm.xRot += 0.22F * anticipation - 0.12F * strike;
+        model.leftArm.yRot -= side * 0.12F * strike;
+        model.leftArm.zRot -= side * (0.22F * anticipation - 0.10F * follow);
     }
 
-    private static float swingCurve(float tick) {
-        if (tick < 4.0F) return -tick / 4.0F;
-        if (tick < 7.0F) return -1.0F + ((tick - 4.0F) / 3.0F) * 2.0F;
-        return Math.max(0.0F, 1.0F - (tick - 7.0F) / 5.0F);
+    private static float sideSign() {
+        return direction == AttackDirection.LEFT ? -1.0F
+                : direction == AttackDirection.RIGHT ? 1.0F : 0.0F;
+    }
+
+    private static float smooth(float value, float start, float end) {
+        float t = clamp((value - start) / (end - start));
+        return t * t * (3.0F - 2.0F * t);
+    }
+
+    private static float inverseSmooth(float value, float start, float end) {
+        return 1.0F - smooth(value, start, end);
+    }
+
+    private static float clamp(float value) {
+        return Math.max(0.0F, Math.min(1.0F, value));
     }
 }
