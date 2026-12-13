@@ -6,23 +6,28 @@
 - Java 17
 - Mod independiente; integración con Epic Fight solo opcional.
 
-## Estado inicial
-- [x] Repositorio creado.
-- [x] Instrucciones para agentes (AGENTS.md).
-- [ ] Incorporar proyecto base Forge y Gradle Wrapper.
-- [ ] Configurar compilación automática.
-- [ ] Implementar el primer prototipo jugable.
+## Estado
+- [x] Repositorio y estructura inicial de Forge.
+- [x] Compilación automática mediante GitHub Actions.
+- [x] Modelo lógico inicial para tipos de daño, direcciones, estados, armadura y resolución de daño.
+- [ ] Integrar el motor con eventos reales de combate de Minecraft.
+- [ ] Incorporar espada larga de prueba y controles direccionales.
+- [ ] Ejecutar pruebas automatizadas y validar dentro del juego.
 
 ## Hitos
 
 ### 0.1 — Motor básico de combate
-- [ ] Estructura Forge compilable.
-- [ ] Registro del mod y configuración inicial.
-- [ ] Estados de ataque y guardia direccionales.
-- [ ] Primer arma: espada larga.
-- [ ] Detección inicial de impactos y regiones corporales.
-- [ ] Tipos de daño: cortante, contundente y perforante.
-- [ ] Armadura de prueba con respuestas diferenciadas por tipo de daño.
+- [x] Estructura Forge compilable.
+- [x] Registro del mod y configuración inicial.
+- [x] Modelo inicial de estados de ataque y guardia.
+- [x] Direcciones de ataque.
+- [x] Tipos de daño cortante, contundente y perforante.
+- [x] Perfil de armadura con respuestas diferenciadas.
+- [x] Resolución lógica de daño y guardia direccional simplificada.
+- [ ] Espada larga registrada como objeto.
+- [ ] Detección de impactos integrada con Minecraft.
+- [ ] Controles direccionales reales.
+- [ ] Pruebas dentro del juego.
 
 ### 0.2 — Colisiones y anatomía
 - [ ] Regiones anatómicas diferenciadas.
