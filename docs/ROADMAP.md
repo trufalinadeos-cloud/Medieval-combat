@@ -194,3 +194,16 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [x] Compensate for Minecraft's vanilla armor pass after regional armor resolution to avoid applying armor twice.
 - [ ] Tune stamina, bleeding, armor and shield values in real gameplay.
 - [ ] Validate multiplayer synchronization and save/reload behavior.
+
+
+## 1.4 — Weapon roster and improved contact sampling
+- [x] Add battleaxe with high cutting damage, heavier mass and slower recovery profile.
+- [x] Add mace with blunt-force damage and high impact profile.
+- [x] Add spear with extended reach and piercing damage.
+- [x] Add dagger with short reach, low mass and fast swing profile.
+- [x] Add distinct item registrations, creative-tab entries and Spanish/English names.
+- [x] Improve coarse anatomy classification using target-local lateral position and normalized height.
+- [x] Increase directional multi-ray sampling for side cuts and overhead strikes.
+- [ ] Add dedicated weapon textures and unique attack animations for every weapon.
+- [ ] Replace ray fan with animated blade/shaft geometry and continuous collision detection.
+- [ ] Add weapon-specific armor interaction and tune in-game.
