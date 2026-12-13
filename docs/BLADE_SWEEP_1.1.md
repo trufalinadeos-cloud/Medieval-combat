@@ -9,3 +9,9 @@ Limitations:
 - This is a ray-fan approximation of blade sweep, not a true moving blade mesh or continuous collision solver.
 - It does not yet use animation-frame weapon geometry, blade edge orientation, armor contact angle or material deformation.
 - Sample angles and widths are provisional and need in-game tuning.
+
+
+## Directional guard presentation
+- Added a basic local first-person hand pose and third-person arm pose for the selected guard direction.
+- Guard pose is driven by the same directional selection used by the damage/block resolver.
+- These poses are visual only; they do not add a new physical block volume or remote-player animation synchronization.
