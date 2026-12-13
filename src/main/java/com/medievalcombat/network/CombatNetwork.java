@@ -81,7 +81,9 @@ public final class CombatNetwork {
             if (staminaSyncCounter % 5 == 0) {
                 CHANNEL.send(PacketDistributor.PLAYER.with(() -> online),
                         new StaminaSyncPacket((float) CombatStaminaManager.get(online),
-                                BleedingManager.severity(online)));
+                                BleedingManager.severity(online),
+                                PersistentInjuryManager.highestSeverity(online),
+                                PersistentInjuryManager.injuryCount(online)));
             }
         }
         if (ACTIVE_ATTACKS.isEmpty()) return;
@@ -196,19 +198,24 @@ public final class CombatNetwork {
     }
 
 
-    private record StaminaSyncPacket(float stamina, int bleedingSeverity) {
+    private record StaminaSyncPacket(float stamina, int bleedingSeverity,
+            int highestInjurySeverity, int injuryCount) {
         private static void encode(StaminaSyncPacket packet, FriendlyByteBuf buffer) {
             buffer.writeFloat(packet.stamina);
             buffer.writeVarInt(packet.bleedingSeverity);
+            buffer.writeVarInt(packet.highestInjurySeverity);
+            buffer.writeVarInt(packet.injuryCount);
         }
         private static StaminaSyncPacket decode(FriendlyByteBuf buffer) {
-            return new StaminaSyncPacket(buffer.readFloat(), buffer.readVarInt());
+            return new StaminaSyncPacket(buffer.readFloat(), buffer.readVarInt(),
+                    buffer.readVarInt(), buffer.readVarInt());
         }
         private static void handle(StaminaSyncPacket packet,
                 Supplier<net.minecraftforge.network.NetworkEvent.Context> contextSupplier) {
             var context = contextSupplier.get();
             context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                    () -> () -> com.medievalcombat.client.ClientStaminaState.set(packet.stamina, packet.bleedingSeverity)));
+                    () -> () -> com.medievalcombat.client.ClientStaminaState.set(packet.stamina, packet.bleedingSeverity,
+                            packet.highestInjurySeverity, packet.injuryCount)));
             context.setPacketHandled(true);
         }
     }
