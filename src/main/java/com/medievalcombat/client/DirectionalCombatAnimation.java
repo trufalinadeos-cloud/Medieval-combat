@@ -38,8 +38,9 @@ public final class DirectionalCombatAnimation {
 
     @SubscribeEvent
     public static void onRenderFirstPersonHand(RenderHandEvent event) {
-        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
-                || com.medievalcombat.combat.WeaponProfile.resolve(event.getItemStack()) == null) return;
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        if (applyRangedFirstPersonPose(event)) return;
+        if (com.medievalcombat.combat.WeaponProfile.resolve(event.getItemStack()) == null) return;
         if (age < 0) {
             AttackDirection guard = ClientCombatControls.getSelectedGuard();
             if (guard != null) applyFirstPersonGuardPose(event, guard);
@@ -75,8 +76,9 @@ public final class DirectionalCombatAnimation {
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (event.getEntity() != minecraft.player
-                || com.medievalcombat.combat.WeaponProfile.resolve(event.getEntity().getMainHandItem()) == null) return;
+        if (event.getEntity() != minecraft.player) return;
+        if (applyRangedThirdPersonPose(event.getRenderer().getModel(), event.getEntity())) return;
+        if (com.medievalcombat.combat.WeaponProfile.resolve(event.getEntity().getMainHandItem()) == null) return;
         if (age < 0) {
             AttackDirection guard = ClientCombatControls.getSelectedGuard();
             if (guard != null) applyThirdPersonGuardPose(event.getRenderer().getModel(), guard);
@@ -105,6 +107,48 @@ public final class DirectionalCombatAnimation {
         model.leftArm.xRot += 0.22F * anticipation - 0.12F * strike;
         model.leftArm.yRot -= side * 0.12F * strike;
         model.leftArm.zRot -= side * (0.22F * anticipation - 0.10F * follow);
+    }
+
+
+    private static boolean applyRangedFirstPersonPose(RenderHandEvent event) {
+        var player = Minecraft.getInstance().player;
+        var stack = event.getItemStack();
+        if (player == null || stack.isEmpty()) return false;
+        boolean bow = stack.getItem() instanceof net.minecraft.world.item.BowItem;
+        boolean crossbow = stack.getItem() instanceof net.minecraft.world.item.CrossbowItem;
+        if (!bow && !crossbow) return false;
+        float draw = player.isUsingItem() ? clamp(player.getTicksUsingItem() / (bow ? 20.0F : 25.0F)) : 0.0F;
+        if (crossbow && net.minecraft.world.item.CrossbowItem.isCharged(stack)) draw = 1.0F;
+        float eased = draw * draw * (3.0F - 2.0F * draw);
+        var pose = event.getPoseStack();
+        if (bow) {
+            pose.translate(-0.06D * eased, -0.035D * eased, 0.10D * eased);
+            pose.mulPose(Axis.XP.rotation(-0.16F * eased));
+            pose.mulPose(Axis.ZP.rotation(-0.12F * eased));
+        } else {
+            pose.translate(-0.035D * eased, -0.025D * eased, 0.055D * eased);
+            pose.mulPose(Axis.XP.rotation(-0.08F * eased));
+        }
+        return true;
+    }
+
+    private static boolean applyRangedThirdPersonPose(PlayerModel<?> model, net.minecraft.world.entity.player.Player player) {
+        var stack = player.getMainHandItem();
+        boolean bow = stack.getItem() instanceof net.minecraft.world.item.BowItem;
+        boolean crossbow = stack.getItem() instanceof net.minecraft.world.item.CrossbowItem;
+        if (!bow && !crossbow) return false;
+        float draw = player.isUsingItem() ? clamp(player.getTicksUsingItem() / (bow ? 20.0F : 25.0F)) : 0.0F;
+        if (crossbow && net.minecraft.world.item.CrossbowItem.isCharged(stack)) draw = 1.0F;
+        float eased = draw * draw * (3.0F - 2.0F * draw);
+        model.body.yRot += -0.08F * eased;
+        model.body.xRot += 0.04F * eased;
+        model.rightArm.xRot += -1.05F - 0.38F * eased;
+        model.rightArm.yRot += -0.12F - 0.10F * eased;
+        model.rightArm.zRot += -0.08F;
+        model.leftArm.xRot += crossbow ? -1.05F - 0.25F * eased : -0.90F - 0.65F * eased;
+        model.leftArm.yRot += crossbow ? 0.16F : 0.38F + 0.18F * eased;
+        model.leftArm.zRot += 0.12F;
+        return true;
     }
 
     private static void applyFirstPersonGuardPose(RenderHandEvent event, AttackDirection guard) {
