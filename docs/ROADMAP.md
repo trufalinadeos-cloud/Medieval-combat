@@ -18,7 +18,7 @@
 - [x] Investigación preliminar de compatibilidad con Visceral: Ragdoll & Gore 1.1.2.
 - [ ] Pruebas conjuntas dentro del juego con Visceral; compatibilidad aún no confirmada.
 - [ ] Pruebas dentro del juego, hitboxes reales y balance.
-- [x] Primera pantalla de estado del combatiente (tecla K).
+- [x] Primera pantalla de estado del combatiente (tecla J).
 
 ## Hitos
 ### 0.1 — Motor básico de combate
@@ -87,7 +87,7 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 
 ## Combatant status — first pass
 
-- Added a non-pausing status screen opened with K.
+- Added a non-pausing status screen opened with J.
 - Displays health, armor, absorption, held weapon, and active effects.
 - This is a UI foundation only; persistent injuries and amputations are not implemented yet.
 - See `docs/COMBATANT_STATUS.md`.
