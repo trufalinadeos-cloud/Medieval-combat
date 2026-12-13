@@ -73,3 +73,11 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - Combined protection from multiple equipped pieces and preserved blunt-force transmission.
 - Coverage remains approximate; custom armor APIs and physical armor layers remain future work.
 - See `docs/REGIONAL_ARMOR.md` for the current rules and limitations.
+
+
+## Directional combat HUD — initial pass
+
+- Added an in-game directional guard indicator while holding the longsword.
+- Mouse guard flick previews the selected direction on the HUD and highlights the active guard after release.
+- Touch-based directional selection and a fully animated For Honor-style reticle remain future work.
+- See `docs/DIRECTIONAL_HUD.md`.
