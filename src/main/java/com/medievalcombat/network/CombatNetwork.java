@@ -23,6 +23,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 @Mod.EventBusSubscriber(modid = MedievalCombat.MOD_ID)
 public final class CombatNetwork {
@@ -75,7 +76,8 @@ public final class CombatNetwork {
         }
 
         private static void handle(CombatInputPacket packet,
-                                   net.minecraftforge.network.NetworkEvent.Context context) {
+                                   Supplier<net.minecraftforge.network.NetworkEvent.Context> contextSupplier) {
+            net.minecraftforge.network.NetworkEvent.Context context = contextSupplier.get();
             context.enqueueWork(() -> {
                 ServerPlayer player = context.getSender();
                 if (player == null) return;
