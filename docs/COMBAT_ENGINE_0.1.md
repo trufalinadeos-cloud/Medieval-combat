@@ -7,6 +7,9 @@
 - Resolución determinista de daño con guardia direccional simplificada.
 - La protección contundente reduce el golpe directo, pero transmite una fracción configurable de energía.
 
+## Objeto de prueba
+Se registra una espada larga de hierro en la pestaña Creativo > Combate, con modelo y textura provisional de 16×16 píxeles. Sus estadísticas son las de un objeto inicial de prueba; todavía usa el sistema de combate vanilla.
+
 ## Límites actuales
 Este paquete todavía no está conectado a eventos de Minecraft. No añade armas, controles, animaciones, hitboxes, daño por regiones anatómicas ni sincronización multijugador. Los valores son parámetros iniciales de diseño, no una simulación física validada.
 
