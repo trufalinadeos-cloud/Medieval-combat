@@ -40,7 +40,7 @@ public final class CombatHud {
         drawDirection(gui, minecraft, centerX - 32, baseY + 1, "←", AttackDirection.LEFT, active);
         drawDirection(gui, minecraft, centerX, baseY - 13, "↑", AttackDirection.OVERHEAD, active);
         drawDirection(gui, minecraft, centerX + 32, baseY + 1, "→", AttackDirection.RIGHT, active);
-        drawDirection(gui, minecraft, centerX, baseY + 16, "↓", AttackDirection.FRONT, active);
+        drawDirection(gui, minecraft, centerX, baseY + 16, "↓", attackMode ? AttackDirection.THRUST : AttackDirection.FRONT, active);
 
         if (attackMode) {
             gui.drawCenteredString(minecraft.font, "MOVÉ Y SOLTÁ PARA ATACAR", centerX, baseY + 47, 0xFFFFFFFF);

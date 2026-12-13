@@ -91,20 +91,8 @@ public final class CombatNetwork {
         WeaponProfile weapon = WeaponProfile.resolve(player.getMainHandItem());
         if (weapon == null) return;
 
-        // Entity.pick() only performs a block ray trace. Use a server-side entity
-        // ray trace and stop it at the first solid block to find actual targets.
-        Vec3 start = player.getEyePosition();
-        Vec3 look = player.getViewVector(1.0F);
-        Vec3 fullEnd = start.add(look.scale(weapon.reach()));
-        HitResult blockHit = player.level().clip(new ClipContext(start, fullEnd,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        Vec3 end = blockHit.getType() == HitResult.Type.MISS ? fullEnd : blockHit.getLocation();
-
-        AABB searchBox = player.getBoundingBox().expandTowards(look.scale(weapon.reach())).inflate(1.0D);
-        EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(player, start, end, searchBox,
-                entity -> entity instanceof LivingEntity && entity.isAlive()
-                        && entity.isPickable() && entity != player,
-                weapon.reach() * weapon.reach());
+        // Sample a small directional blade arc instead of relying on one center ray.
+        EntityHitResult entityHit = CombatHitDetector.findTarget(player, weapon, attack);
         if (entityHit == null) return;
 
         Entity target = entityHit.getEntity();
