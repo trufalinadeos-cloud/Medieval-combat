@@ -76,8 +76,10 @@ public final class DirectionalCombatAnimation {
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (event.getEntity() != minecraft.player) return;
         if (applyRangedThirdPersonPose(event.getRenderer().getModel(), event.getEntity())) return;
+        // Ranged use state is synchronized by Minecraft, so remote players can
+        // receive the same draw/aim pose. Melee swing timing is still local-only.
+        if (event.getEntity() != minecraft.player) return;
         if (com.medievalcombat.combat.WeaponProfile.resolve(event.getEntity().getMainHandItem()) == null) return;
         if (age < 0) {
             AttackDirection guard = ClientCombatControls.getSelectedGuard();
