@@ -127,7 +127,7 @@ public final class CombatNetwork {
                 : switch (attack) {
                     case THRUST -> DamageType.PIERCING;
                     case FRONT -> DamageType.BLUNT; // A short pommel/guard bash.
-                    default -> DamageType.CUTTING;
+                    default -> weapon.defaultDamageType();
                 };
         // The first physics pass estimates effective mass, impact energy, impulse
         // and torque. Player movement contributes a small amount to swing speed.
