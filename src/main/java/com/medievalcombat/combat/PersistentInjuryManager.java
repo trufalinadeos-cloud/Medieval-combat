@@ -127,6 +127,20 @@ public final class PersistentInjuryManager {
             case LEFT_ARM, RIGHT_ARM, LEFT_HAND, RIGHT_HAND ->
                     entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
                             12, amplifier, false, true, true));
+            case HEAD, NECK -> {
+                if (severity >= 2) {
+                    entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION,
+                            30, amplifier, false, true, true));
+                    entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
+                            30, amplifier, false, true, true));
+                }
+            }
+            case TORSO -> {
+                if (severity >= 2) {
+                    entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
+                            30, amplifier, false, true, true));
+                }
+            }
             default -> {
                 // Head, neck and torso retain an injury record without a crude status-effect penalty.
             }
