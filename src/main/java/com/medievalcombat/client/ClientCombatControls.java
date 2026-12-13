@@ -31,17 +31,17 @@ public final class ClientCombatControls {
     public static boolean isSelectingGuard() { return wasRightDown; }
     public static boolean isSelectingAttack() { return pendingMouseAttack; }
 
-    public static boolean isHoldingLongsword() {
+    public static boolean isHoldingCombatWeapon() {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.player != null
-                && minecraft.player.getMainHandItem().is(ModItems.LONGSWORD.get());
+                && com.medievalcombat.combat.WeaponProfile.resolve(minecraft.player.getMainHandItem()) != null;
     }
 
     @SubscribeEvent
     public static void onAttackInput(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!event.isAttack() || minecraft.player == null || minecraft.screen != null
-                || !isHoldingLongsword()) return;
+                || !isHoldingCombatWeapon()) return;
 
         event.setCanceled(true);
         event.setSwingHand(true);
@@ -71,7 +71,7 @@ public final class ClientCombatControls {
             minecraft.setScreen(new CombatStatusScreen());
             return;
         }
-        if (minecraft.screen == null && minecraft.player != null && isHoldingLongsword()) {
+        if (minecraft.screen == null && minecraft.player != null && isHoldingCombatWeapon()) {
             AttackDirection touchAttack = consumeDirectionalAttack();
             if (touchAttack != null) {
                 minecraft.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -79,7 +79,7 @@ public final class ClientCombatControls {
                 CombatNetwork.sendInput(touchAttack, null);
             }
         }
-        if (minecraft.player == null || minecraft.screen != null || !isHoldingLongsword()) {
+        if (minecraft.player == null || minecraft.screen != null || !isHoldingCombatWeapon()) {
             wasRightDown = false;
             wasLeftDown = false;
             pendingMouseAttack = false;
