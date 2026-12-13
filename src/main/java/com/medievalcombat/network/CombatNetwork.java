@@ -54,6 +54,8 @@ public final class CombatNetwork {
                 CombatInputPacket::decode, CombatInputPacket::handle);
         CHANNEL.registerMessage(1, StaminaSyncPacket.class, StaminaSyncPacket::encode,
                 StaminaSyncPacket::decode, StaminaSyncPacket::handle);
+        CHANNEL.registerMessage(2, MeleeAnimationPacket.class, MeleeAnimationPacket::encode,
+                MeleeAnimationPacket::decode, MeleeAnimationPacket::handle);
         registered = true;
     }
 
@@ -158,6 +160,10 @@ public final class CombatNetwork {
             boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
                     vanillaInput);
             if (applied) {
+                if (livingTarget.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                    CombatFeedback.impact(serverLevel, entityHit.getLocation(), type, region,
+                            finalDamage, shield.present() && shieldMultiplier < 1.0D);
+                }
                 ArmorResolver.damageArmorForHit(livingTarget, region, type, finalDamage);
                 if (shield.present() && livingTarget instanceof Player blockingPlayer) {
                     ShieldResolver.damageShield(blockingPlayer, finalDamage);
@@ -205,6 +211,33 @@ public final class CombatNetwork {
     }
 
 
+
+    private record MeleeAnimationPacket(int entityId, int directionId) {
+        private static void encode(MeleeAnimationPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeVarInt(packet.entityId);
+            buffer.writeVarInt(packet.directionId);
+        }
+        private static MeleeAnimationPacket decode(FriendlyByteBuf buffer) {
+            return new MeleeAnimationPacket(buffer.readVarInt(), buffer.readVarInt());
+        }
+        private static void handle(MeleeAnimationPacket packet,
+                Supplier<net.minecraftforge.network.NetworkEvent.Context> contextSupplier) {
+            var context = contextSupplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+                var level = net.minecraft.client.Minecraft.getInstance().level;
+                if (level == null) return;
+                Entity entity = level.getEntity(packet.entityId);
+                AttackDirection[] directions = AttackDirection.values();
+                if (entity instanceof Player player && packet.directionId >= 0
+                        && packet.directionId < directions.length) {
+                    com.medievalcombat.client.DirectionalCombatAnimation.start(player.getUUID(),
+                            directions[packet.directionId]);
+                }
+            }));
+            context.setPacketHandled(true);
+        }
+    }
+
     private record StaminaSyncPacket(float stamina, int bleedingSeverity,
             int highestInjurySeverity, int injuryCount) {
         private static void encode(StaminaSyncPacket packet, FriendlyByteBuf buffer) {
@@ -251,6 +284,8 @@ public final class CombatNetwork {
                 if (attack == null || weapon == null || ACTIVE_ATTACKS.containsKey(player.getUUID())) return;
                 if (!CombatStaminaManager.tryConsume(player, weapon, attack)) return;
                 ACTIVE_ATTACKS.put(player.getUUID(), new PendingAttack(attack, weapon));
+                CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                        new MeleeAnimationPacket(player.getId(), attack.ordinal()));
             });
             context.setPacketHandled(true);
         }
