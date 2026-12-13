@@ -4,7 +4,7 @@
 - Minecraft Java 1.20.1
 - Forge 47.4.28
 - Java 17
-- Mod independiente; integración con Epic Fight solo opcional.
+- Mod independiente; integración con Epic Fight y Visceral solo opcional.
 
 ## Estado
 - [x] Estructura inicial de Forge y compilación automática.
@@ -15,6 +15,8 @@
 - [x] Clasificación anatómica aproximada por punto de impacto.
 - [x] Daño inicial diferenciado entre corte y estocada perforante.
 - [x] Señal visual de ataque mediante animación nativa de brazo.
+- [x] Investigación preliminar de compatibilidad con Visceral: Ragdoll & Gore 1.1.2.
+- [ ] Pruebas conjuntas dentro del juego con Visceral; compatibilidad aún no confirmada.
 - [ ] Pruebas dentro del juego, hitboxes reales y balance.
 
 ## Hitos
@@ -55,8 +57,9 @@
 - [ ] Comportamiento animal diferenciado.
 
 ### 1.0 — Integración
-- [ ] Pruebas de compatibilidad.
+- [ ] Pruebas de compatibilidad con Visceral: Ragdoll & Gore.
+- [ ] Pruebas de compatibilidad con otros mods de combate.
 - [ ] Balance, rendimiento y documentación.
 
 ## Principios
-Implementar la física por aproximaciones verificables. La masa, centro de masa, inercia, colisiones, torque, geometría de contacto y transferencia de energía se incorporarán gradualmente. Un hito solo se completa cuando está integrado y probado.
+Implementar la física por aproximaciones verificables. La masa, centro de masa, inercia, colisiones, torque, geometría de contacto y transferencia de energía se incorporarán gradualmente. Un hito solo se completa cuando está integrado y probado. Las integraciones con otros mods deben ser opcionales y no pueden romper el funcionamiento independiente de Medieval Combat.
