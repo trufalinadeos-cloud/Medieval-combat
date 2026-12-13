@@ -1,3 +1,9 @@
 {
-  "item.medievalcombat.longsword": "Longsword"
+  "item.medievalcombat.longsword": "Longsword",
+  "key.medievalcombat.status": "View combatant status",
+  "key.medievalcombat.attack_left": "Directional attack: left",
+  "key.medievalcombat.attack_right": "Directional attack: right",
+  "key.medievalcombat.attack_overhead": "Directional attack: overhead",
+  "key.medievalcombat.attack_thrust": "Directional attack: thrust",
+  "screen.medievalcombat.status.title": "COMBATANT STATUS"
 }
