@@ -2,6 +2,7 @@ package com.medievalcombat.registry;
 
 import com.medievalcombat.MedievalCombat;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -22,6 +23,11 @@ public final class ModItems {
     public static final RegistryObject<Item> WARHAMMER = ITEMS.register(
             "warhammer",
             () -> new SwordItem(Tiers.IRON, 5, -3.2F, new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> LONGBOW = ITEMS.register(
+            "longbow",
+            () -> new BowItem(new Item.Properties().durability(720))
     );
 
     private ModItems() {
