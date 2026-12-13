@@ -153,3 +153,12 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [ ] Add tactical guard, weapon selection, stamina and attack timing for humanoid AI.
 - [ ] Add predator/prey distinctions, pack behavior and species-specific animal reactions.
 - [ ] Validate navigation and behavior across vanilla entity types.
+
+
+## 1.1 — Directional blade contact approximation
+- [x] Replace single-ray melee detection with multiple directional samples.
+- [x] Sample horizontal arcs for side cuts and vertical arcs for overhead attacks.
+- [x] Clip each sample against solid blocks and select the nearest living target.
+- [ ] Use animated weapon geometry and continuous collision detection.
+- [ ] Include edge orientation, contact angle and armor deformation.
+- [ ] Tune attack arc widths and verify hit registration in-game.
