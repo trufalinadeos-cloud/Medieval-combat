@@ -102,77 +102,93 @@ public final class DirectionalCombatAnimation {
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (applyRangedThirdPersonPose(event.getRenderer().getModel(), event.getEntity())) return;
-        // Ranged use state is synchronized by Minecraft. Melee animation state
-        // is received from the server for every tracking client.
-        AnimationState remoteState = REMOTE.get(event.getEntity().getUUID());
-        boolean localEntity = event.getEntity() == minecraft.player;
+        var player = event.getEntity();
+        if (applyRangedThirdPersonPose(event.getRenderer().getModel(), player)) return;
+
+        AnimationState remoteState = REMOTE.get(player.getUUID());
+        boolean localEntity = player == minecraft.player;
         if (!localEntity && remoteState == null) return;
-        int previousAge = age;
-        AttackDirection previousDirection = direction;
-        if (!localEntity) {
-            age = remoteState.age();
-            direction = remoteState.direction();
-        }
-        var weaponProfile = com.medievalcombat.combat.WeaponProfile.resolve(event.getEntity().getMainHandItem());
-        if (weaponProfile == null) return;
-        float weightScale = clamp((float) (weaponProfile.massKg() / 1.45D), 0.55F, 1.55F);
-        if (age < 0) {
-            AttackDirection guard = ClientCombatControls.getSelectedGuard();
-            if (guard != null) applyThirdPersonGuardPose(event.getRenderer().getModel(), guard);
-            return;
-        }
 
-        float tick = age + event.getPartialTick();
-        float anticipation = inverseSmooth(tick, 0.0F, 4.0F);
-        float strike = smooth(tick, 4.0F, 8.0F);
-        float follow = inverseSmooth(tick, 8.0F, 13.0F);
-        float side = sideSign();
+        int savedAge = age;
+        AttackDirection savedDirection = direction;
+        try {
+            if (!localEntity) {
+                age = remoteState.age();
+                direction = remoteState.direction();
+            }
+            var weapon = com.medievalcombat.combat.WeaponProfile.resolve(player.getMainHandItem());
+            if (weapon == null) return;
+            PlayerModel<?> model = event.getRenderer().getModel();
+            if (age < 0) {
+                if (localEntity) {
+                    AttackDirection guard = ClientCombatControls.getSelectedGuard();
+                    if (guard != null) applyThirdPersonGuardPose(model, guard);
+                }
+                return;
+            }
 
-        PlayerModel<?> model = event.getRenderer().getModel();
-        float basePitch = direction == AttackDirection.OVERHEAD ? -1.35F
-                : direction == AttackDirection.THRUST ? -0.45F : -0.80F;
-        float impactPitch = direction == AttackDirection.OVERHEAD ? 1.05F
-                : direction == AttackDirection.THRUST ? 0.25F : 0.72F;
+            // Authored attack timeline: load -> acceleration -> contact -> recovery.
+            // Curves are evaluated independently so the motion does not snap between phases.
+            float t = age + event.getPartialTick();
+            float load = inverseSmooth(t, 0.0F, 4.5F);
+            float drive = smooth(t, 3.0F, 8.0F);
+            float release = smooth(t, 7.0F, 10.0F) * inverseSmooth(t, 10.0F, 13.5F);
+            float recover = smooth(t, 9.0F, 16.0F);
+            float recoil = (float) Math.sin(Math.PI * clamp((t - 7.5F) / 3.0F));
+            float side = sideSign();
+            float mass = clamp((float) (weapon.massKg() / 1.65D), 0.38F, 1.55F);
+            float speed = clamp((float) (5.5D / weapon.swingSpeed()), 0.68F, 1.35F);
+            float inertia = mass * speed;
+            boolean polearm = player.getMainHandItem().is(com.medievalcombat.registry.ModItems.SPEAR.get());
+            boolean blunt = player.getMainHandItem().is(com.medievalcombat.registry.ModItems.MACE.get())
+                    || player.getMainHandItem().is(com.medievalcombat.registry.ModItems.WARHAMMER.get());
+            boolean axe = player.getMainHandItem().is(com.medievalcombat.registry.ModItems.BATTLEAXE.get());
+            float style = polearm ? 0.72F : blunt ? 1.22F : axe ? 1.12F : 1.0F;
+            float lateral = direction == AttackDirection.THRUST ? 0.0F : side;
+            float overhead = direction == AttackDirection.OVERHEAD ? 1.0F : 0.0F;
+            float thrust = direction == AttackDirection.THRUST ? 1.0F : 0.0F;
 
-        float recoil = smooth(tick, 7.0F, 8.5F) * inverseSmooth(tick, 8.5F, 10.5F);
-        float recovery = smooth(tick, 10.0F, 16.0F);
-        float lateral = direction == AttackDirection.THRUST ? 0.0F : side;
-        float torsoYaw = lateral * (0.20F * anticipation - 0.13F * strike + 0.05F * follow);
-        float torsoLean = direction == AttackDirection.THRUST
-                ? -0.12F * anticipation + 0.18F * strike
-                : -0.08F * anticipation + 0.10F * strike;
-        model.body.yRot += torsoYaw * weightScale;
-        model.body.xRot += torsoLean * weightScale;
-        model.head.yRot -= torsoYaw * 0.35F;
-        model.head.xRot -= torsoLean * 0.25F;
+            // Torso rotation leads the weapon; the head counter-rotates to keep the
+            // fighter visually focused on the opponent.
+            float torsoTurn = lateral * (0.30F * load - 0.18F * drive + 0.08F * release);
+            float torsoPitch = -0.10F * load + (0.13F + 0.08F * overhead) * drive
+                    - 0.05F * recover;
+            model.body.yRot += torsoTurn * style;
+            model.body.xRot += torsoPitch * (0.75F + inertia * 0.25F);
+            model.head.yRot -= torsoTurn * 0.48F;
+            model.head.xRot -= torsoPitch * 0.30F;
 
-        // Weapon arm: load, acceleration, contact recoil and controlled recovery.
-        model.rightArm.xRot += (basePitch * anticipation + impactPitch * strike
-                + 0.18F * follow - 0.20F * recoil) * weightScale;
-        model.rightArm.yRot += direction == AttackDirection.THRUST
-                ? -0.12F * anticipation - 0.08F * strike
-                : lateral * (0.42F * anticipation - 0.24F * strike + 0.08F * follow);
-        model.rightArm.zRot += lateral * (0.78F * anticipation - 0.58F * strike
-                + 0.16F * follow) * weightScale;
+            // Distinct attack paths: horizontal cuts, overhead chops and linear thrusts.
+            float armLoad = overhead * -0.95F + (1.0F - overhead) * -0.58F - thrust * 0.22F;
+            float armDrive = overhead * 1.42F + (1.0F - overhead) * 0.88F + thrust * -0.30F;
+            float armRecovery = overhead * 0.22F + (1.0F - overhead) * 0.12F;
+            model.rightArm.xRot += (armLoad * load + armDrive * drive
+                    + armRecovery * release - 0.18F * recoil) * inertia;
+            model.rightArm.yRot += thrust > 0.5F
+                    ? -0.16F * load + 0.05F * drive
+                    : lateral * (0.50F * load - 0.34F * drive + 0.12F * release) * style;
+            model.rightArm.zRot += lateral * (0.92F * load - 0.72F * drive
+                    + 0.20F * release) * style;
 
-        // Off-hand braces the torso and counterbalances weapon inertia.
-        model.leftArm.xRot += 0.22F * anticipation - 0.12F * strike + 0.08F * recovery;
-        model.leftArm.yRot -= lateral * (0.12F * strike + 0.06F * follow);
-        model.leftArm.zRot -= lateral * (0.22F * anticipation - 0.10F * follow);
+            // Off-hand counterbalance changes with weapon length and mass.
+            float brace = polearm ? 1.25F : 1.0F;
+            model.leftArm.xRot += brace * (0.34F * load - 0.24F * drive + 0.10F * recover);
+            model.leftArm.yRot -= lateral * (0.18F * drive + 0.08F * release);
+            model.leftArm.zRot -= lateral * (0.28F * load - 0.14F * release);
 
-        // Subtle lower-body weight transfer makes heavy swings readable.
-        float weightShift = (0.10F * anticipation - 0.07F * strike) * weightScale;
-        model.rightLeg.xRot += weightShift;
-        model.leftLeg.xRot -= weightShift * 0.65F;
-        model.rightLeg.yRot += lateral * 0.035F * strike;
-        model.leftLeg.yRot -= lateral * 0.025F * strike;
-        if (!localEntity) {
-            age = previousAge;
-            direction = previousDirection;
+            // A readable step/weight transfer follows the swing direction.
+            float shift = (0.12F * load - 0.09F * drive + 0.025F * recover) * inertia;
+            model.rightLeg.xRot += shift;
+            model.leftLeg.xRot -= shift * 0.72F;
+            model.rightLeg.yRot += lateral * 0.045F * drive;
+            model.leftLeg.yRot -= lateral * 0.035F * drive;
+            model.rightLeg.zRot += lateral * 0.035F * drive;
+            model.leftLeg.zRot -= lateral * 0.025F * drive;
+        } finally {
+            age = savedAge;
+            direction = savedDirection;
         }
     }
-
 
     private static boolean applyRangedFirstPersonPose(RenderHandEvent event) {
         var player = Minecraft.getInstance().player;
