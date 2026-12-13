@@ -10,10 +10,21 @@ public final class ShieldResolver {
 
     public static ShieldProfile resolve(Player player) {
         if (player == null) return ShieldProfile.NONE;
-        ItemStack offhand = player.getOffhandItem();
-        ItemStack mainhand = player.getMainHandItem();
-        return offhand.is(Items.SHIELD) || mainhand.is(Items.SHIELD)
-                ? ShieldProfile.VANILLA_WOODEN : ShieldProfile.NONE;
+        // Merely carrying a shield must not grant passive damage reduction.
+        // The shield only protects while Minecraft reports an active block use.
+        if (!player.isBlocking()) return ShieldProfile.NONE;
+        ItemStack activeUse = player.getUseItem();
+        return activeUse.is(Items.SHIELD) ? ShieldProfile.VANILLA_WOODEN : ShieldProfile.NONE;
+    }
+
+    public static void damageShield(Player player, double impactDamage) {
+        if (player == null || player.level().isClientSide || !player.isBlocking()
+                || !Double.isFinite(impactDamage) || impactDamage < 1.0D) return;
+        ItemStack activeUse = player.getUseItem();
+        if (!activeUse.is(Items.SHIELD)) return;
+        int wear = Math.max(1, Math.min(3, (int) Math.ceil(impactDamage / 7.0D)));
+        activeUse.hurtAndBreak(wear, player,
+                broken -> player.broadcastBreakEvent(player.getUsedItemHand()));
     }
 
     public static double damageMultiplier(ShieldProfile shield, AttackDirection attack,

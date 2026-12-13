@@ -10,8 +10,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Multi-sample blade contact approximation. Samples a small attack arc and
- * chooses the nearest valid living target, while respecting solid blocks.
+ * Multi-ray directional strike approximation. Each ray is clipped against
+ * blocks and the nearest valid entity contact is retained.
  */
 public final class CombatHitDetector {
     private CombatHitDetector() {}
@@ -25,14 +25,20 @@ public final class CombatHitDetector {
         double nearestDistance = Double.MAX_VALUE;
 
         for (float sample : samples) {
-            Vec3 direction = attack == AttackDirection.OVERHEAD
-                    ? baseLook.xRot(sample) : baseLook.yRot(sample);
+            Vec3 direction;
+            if (attack == AttackDirection.OVERHEAD) {
+                direction = baseLook.xRot(sample);
+            } else if (attack == AttackDirection.THRUST) {
+                direction = baseLook;
+            } else {
+                direction = baseLook.yRot(sample);
+            }
             Vec3 fullEnd = start.add(direction.scale(weapon.reach()));
             HitResult blockHit = player.level().clip(new ClipContext(start, fullEnd,
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
             Vec3 end = blockHit.getType() == HitResult.Type.MISS ? fullEnd : blockHit.getLocation();
             AABB searchBox = player.getBoundingBox()
-                    .expandTowards(direction.scale(weapon.reach())).inflate(1.0D);
+                    .expandTowards(direction.scale(weapon.reach())).inflate(0.75D);
 
             EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, start, end, searchBox,
                     entity -> entity instanceof LivingEntity && entity.isAlive()
@@ -51,10 +57,10 @@ public final class CombatHitDetector {
     private static float[] samplesFor(AttackDirection attack) {
         return switch (attack) {
             case THRUST -> new float[] {0.0F};
-            case LEFT -> new float[] {-0.24F, -0.12F, 0.0F, 0.12F};
-            case RIGHT -> new float[] {0.24F, 0.12F, 0.0F, -0.12F};
-            case OVERHEAD -> new float[] {-0.22F, -0.11F, 0.0F, 0.11F, 0.22F};
-            case FRONT -> new float[] {-0.08F, 0.0F, 0.08F};
+            case LEFT -> new float[] {-0.48F, -0.32F, -0.16F, 0.0F, 0.16F};
+            case RIGHT -> new float[] {0.48F, 0.32F, 0.16F, 0.0F, -0.16F};
+            case OVERHEAD -> new float[] {-0.38F, -0.19F, 0.0F, 0.19F, 0.38F};
+            case FRONT -> new float[] {-0.14F, -0.07F, 0.0F, 0.07F, 0.14F};
         };
     }
 }

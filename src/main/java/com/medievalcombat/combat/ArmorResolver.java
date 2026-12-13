@@ -36,6 +36,28 @@ public final class ArmorResolver {
                 1.0D - remainingPierce, clamp(remainingBlunt));
     }
 
+    /**
+     * Applies wear to armor that actually covers the struck region. Cutting
+     * attacks wear mail/padding less than heavy impacts; blunt trauma stresses
+     * rigid plates more strongly. Values are gameplay durability points.
+     */
+    public static void damageArmorForHit(LivingEntity entity, BodyRegion region,
+            DamageType type, double impactDamage) {
+        if (entity == null || region == null || type == null || entity.level().isClientSide
+                || !Double.isFinite(impactDamage) || impactDamage < 2.0D) return;
+        for (EquipmentSlot slot : coveredSlots(region)) {
+            ItemStack stack = entity.getItemBySlot(slot);
+            if (stack.isEmpty() || !(stack.getItem() instanceof ArmorItem)) continue;
+            double wearScale = switch (type) {
+                case CUTTING -> 0.30D;
+                case PIERCING -> 0.55D;
+                case BLUNT -> 0.85D;
+            };
+            int durabilityDamage = Math.max(1, Math.min(4, (int) Math.ceil(impactDamage * wearScale / 5.0D)));
+            stack.hurtAndBreak(durabilityDamage, entity, broken -> broken.broadcastBreakEvent(slot));
+        }
+    }
+
     private static Set<EquipmentSlot> coveredSlots(BodyRegion region) {
         return switch (region) {
             case HEAD -> EnumSet.of(EquipmentSlot.HEAD);

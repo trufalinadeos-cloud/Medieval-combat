@@ -26,6 +26,26 @@ public final class ModItems {
             () -> new SwordItem(Tiers.IRON, 5, -3.2F, new Item.Properties())
     );
 
+    public static final RegistryObject<Item> BATTLEAXE = ITEMS.register(
+            "battleaxe",
+            () -> new SwordItem(Tiers.IRON, 6, -3.3F, new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> MACE = ITEMS.register(
+            "mace",
+            () -> new SwordItem(Tiers.IRON, 6, -3.4F, new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SPEAR = ITEMS.register(
+            "spear",
+            () -> new SwordItem(Tiers.IRON, 2, -2.4F, new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> DAGGER = ITEMS.register(
+            "dagger",
+            () -> new SwordItem(Tiers.IRON, 1, -1.5F, new Item.Properties())
+    );
+
     public static final RegistryObject<Item> LONGBOW = ITEMS.register(
             "longbow",
             () -> new BowItem(new Item.Properties().durability(720))

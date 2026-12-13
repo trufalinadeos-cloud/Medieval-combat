@@ -38,6 +38,27 @@ public final class PersistentInjuryManager {
         entity.getPersistentData().put(ROOT, root);
     }
 
+    public static int highestSeverity(LivingEntity entity) {
+        if (entity == null) return 0;
+        CompoundTag root = entity.getPersistentData().getCompound(ROOT);
+        int highest = 0;
+        for (BodyRegion region : BodyRegion.values()) {
+            if (region == BodyRegion.UNKNOWN || !root.contains(region.name(), Tag.TAG_COMPOUND)) continue;
+            highest = Math.max(highest, root.getCompound(region.name()).getInt("severity"));
+        }
+        return highest;
+    }
+
+    public static int injuryCount(LivingEntity entity) {
+        if (entity == null) return 0;
+        CompoundTag root = entity.getPersistentData().getCompound(ROOT);
+        int count = 0;
+        for (BodyRegion region : BodyRegion.values()) {
+            if (region != BodyRegion.UNKNOWN && root.contains(region.name(), Tag.TAG_COMPOUND)) count++;
+        }
+        return count;
+    }
+
     public static boolean treatMostSevere(LivingEntity entity, boolean legsOnly) {
         if (entity == null || entity.level().isClientSide) return false;
         CompoundTag data = entity.getPersistentData();
@@ -106,6 +127,20 @@ public final class PersistentInjuryManager {
             case LEFT_ARM, RIGHT_ARM, LEFT_HAND, RIGHT_HAND ->
                     entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
                             12, amplifier, false, true, true));
+            case HEAD, NECK -> {
+                if (severity >= 2) {
+                    entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION,
+                            30, amplifier, false, true, true));
+                    entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
+                            30, amplifier, false, true, true));
+                }
+            }
+            case TORSO -> {
+                if (severity >= 2) {
+                    entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
+                            30, amplifier, false, true, true));
+                }
+            }
             default -> {
                 // Head, neck and torso retain an injury record without a crude status-effect penalty.
             }

@@ -38,8 +38,11 @@ public final class DirectionalCombatAnimation {
 
     @SubscribeEvent
     public static void onRenderFirstPersonHand(RenderHandEvent event) {
-        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
-                || com.medievalcombat.combat.WeaponProfile.resolve(event.getItemStack()) == null) return;
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        if (applyRangedFirstPersonPose(event)) return;
+        var weaponProfile = com.medievalcombat.combat.WeaponProfile.resolve(event.getItemStack());
+        if (weaponProfile == null) return;
+        float weightScale = clamp((float) (weaponProfile.massKg() / 1.45D), 0.55F, 1.55F);
         if (age < 0) {
             AttackDirection guard = ClientCombatControls.getSelectedGuard();
             if (guard != null) applyFirstPersonGuardPose(event, guard);
@@ -51,14 +54,14 @@ public final class DirectionalCombatAnimation {
         float follow = inverseSmooth(age + event.getPartialTick(), 8.0F, 13.0F);
         float side = sideSign();
 
-        float roll = side * (0.18F * anticipation - 0.95F * strike + 0.25F * follow);
+        float roll = side * (0.18F * anticipation - 0.95F * strike + 0.25F * follow) * weightScale;
         float pitch;
         if (direction == AttackDirection.OVERHEAD) {
-            pitch = -0.95F * anticipation + 1.15F * strike + 0.12F * follow;
+            pitch = (-0.95F * anticipation + 1.15F * strike + 0.12F * follow) * weightScale;
         } else if (direction == AttackDirection.THRUST) {
-            pitch = -0.18F * anticipation + 0.35F * strike - 0.08F * follow;
+            pitch = (-0.18F * anticipation + 0.35F * strike - 0.08F * follow) * weightScale;
         } else {
-            pitch = -0.35F * anticipation + 0.65F * strike + 0.10F * follow;
+            pitch = (-0.35F * anticipation + 0.65F * strike + 0.10F * follow) * weightScale;
         }
         float yaw = direction == AttackDirection.THRUST
                 ? 0.0F : side * (0.28F * anticipation - 0.22F * strike);
@@ -75,8 +78,13 @@ public final class DirectionalCombatAnimation {
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (event.getEntity() != minecraft.player
-                || com.medievalcombat.combat.WeaponProfile.resolve(event.getEntity().getMainHandItem()) == null) return;
+        if (applyRangedThirdPersonPose(event.getRenderer().getModel(), event.getEntity())) return;
+        // Ranged use state is synchronized by Minecraft, so remote players can
+        // receive the same draw/aim pose. Melee swing timing is still local-only.
+        if (event.getEntity() != minecraft.player) return;
+        var weaponProfile = com.medievalcombat.combat.WeaponProfile.resolve(event.getEntity().getMainHandItem());
+        if (weaponProfile == null) return;
+        float weightScale = clamp((float) (weaponProfile.massKg() / 1.45D), 0.55F, 1.55F);
         if (age < 0) {
             AttackDirection guard = ClientCombatControls.getSelectedGuard();
             if (guard != null) applyThirdPersonGuardPose(event.getRenderer().getModel(), guard);
@@ -95,16 +103,58 @@ public final class DirectionalCombatAnimation {
         float impactPitch = direction == AttackDirection.OVERHEAD ? 1.05F
                 : direction == AttackDirection.THRUST ? 0.25F : 0.72F;
 
-        model.rightArm.xRot += basePitch * anticipation + impactPitch * strike
-                + 0.18F * follow;
+        model.rightArm.xRot += (basePitch * anticipation + impactPitch * strike
+                + 0.18F * follow) * weightScale;
         model.rightArm.yRot += direction == AttackDirection.THRUST
                 ? -0.12F * anticipation : side * (0.42F * anticipation - 0.24F * strike);
-        model.rightArm.zRot += side * (0.78F * anticipation - 0.58F * strike + 0.16F * follow);
+        model.rightArm.zRot += side * (0.78F * anticipation - 0.58F * strike + 0.16F * follow) * weightScale;
 
         // The off-hand counterbalances the weapon instead of remaining static.
         model.leftArm.xRot += 0.22F * anticipation - 0.12F * strike;
         model.leftArm.yRot -= side * 0.12F * strike;
         model.leftArm.zRot -= side * (0.22F * anticipation - 0.10F * follow);
+    }
+
+
+    private static boolean applyRangedFirstPersonPose(RenderHandEvent event) {
+        var player = Minecraft.getInstance().player;
+        var stack = event.getItemStack();
+        if (player == null || stack.isEmpty()) return false;
+        boolean bow = stack.getItem() instanceof net.minecraft.world.item.BowItem;
+        boolean crossbow = stack.getItem() instanceof net.minecraft.world.item.CrossbowItem;
+        if (!bow && !crossbow) return false;
+        float draw = player.isUsingItem() ? clamp(player.getTicksUsingItem() / (bow ? 20.0F : 25.0F)) : 0.0F;
+        if (crossbow && net.minecraft.world.item.CrossbowItem.isCharged(stack)) draw = 1.0F;
+        float eased = draw * draw * (3.0F - 2.0F * draw);
+        var pose = event.getPoseStack();
+        if (bow) {
+            pose.translate(-0.06D * eased, -0.035D * eased, 0.10D * eased);
+            pose.mulPose(Axis.XP.rotation(-0.16F * eased));
+            pose.mulPose(Axis.ZP.rotation(-0.12F * eased));
+        } else {
+            pose.translate(-0.035D * eased, -0.025D * eased, 0.055D * eased);
+            pose.mulPose(Axis.XP.rotation(-0.08F * eased));
+        }
+        return true;
+    }
+
+    private static boolean applyRangedThirdPersonPose(PlayerModel<?> model, net.minecraft.world.entity.player.Player player) {
+        var stack = player.getMainHandItem();
+        boolean bow = stack.getItem() instanceof net.minecraft.world.item.BowItem;
+        boolean crossbow = stack.getItem() instanceof net.minecraft.world.item.CrossbowItem;
+        if (!bow && !crossbow) return false;
+        float draw = player.isUsingItem() ? clamp(player.getTicksUsingItem() / (bow ? 20.0F : 25.0F)) : 0.0F;
+        if (crossbow && net.minecraft.world.item.CrossbowItem.isCharged(stack)) draw = 1.0F;
+        float eased = draw * draw * (3.0F - 2.0F * draw);
+        model.body.yRot += -0.08F * eased;
+        model.body.xRot += 0.04F * eased;
+        model.rightArm.xRot += -1.05F - 0.38F * eased;
+        model.rightArm.yRot += -0.12F - 0.10F * eased;
+        model.rightArm.zRot += -0.08F;
+        model.leftArm.xRot += crossbow ? -1.05F - 0.25F * eased : -0.90F - 0.65F * eased;
+        model.leftArm.yRot += crossbow ? 0.16F : 0.38F + 0.18F * eased;
+        model.leftArm.zRot += 0.12F;
+        return true;
     }
 
     private static void applyFirstPersonGuardPose(RenderHandEvent event, AttackDirection guard) {
@@ -153,5 +203,9 @@ public final class DirectionalCombatAnimation {
 
     private static float clamp(float value) {
         return Math.max(0.0F, Math.min(1.0F, value));
+    }
+
+    private static float clamp(float value, float min, float max) {
+        return Math.max(min, Math.min(max, value));
     }
 }

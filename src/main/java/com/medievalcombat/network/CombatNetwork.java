@@ -10,6 +10,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.ClipContext;
@@ -21,6 +23,9 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Map;
 import java.util.UUID;
@@ -31,8 +36,6 @@ import java.util.function.Supplier;
 public final class CombatNetwork {
     private static final String PROTOCOL = "1";
     private static final int UNCHANGED = -2;
-    private static final int WINDUP_TICKS = 4;
-    private static final int RECOVERY_TICKS = 8;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(MedievalCombat.MOD_ID, "combat"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -41,6 +44,7 @@ public final class CombatNetwork {
     private static final Map<UUID, AttackDirection> GUARDS = new ConcurrentHashMap<>();
     private static final Map<UUID, PendingAttack> ACTIVE_ATTACKS = new ConcurrentHashMap<>();
     private static boolean registered;
+    private static int staminaSyncCounter;
 
     private CombatNetwork() {}
 
@@ -48,6 +52,8 @@ public final class CombatNetwork {
         if (registered) return;
         CHANNEL.registerMessage(0, CombatInputPacket.class, CombatInputPacket::encode,
                 CombatInputPacket::decode, CombatInputPacket::handle);
+        CHANNEL.registerMessage(1, StaminaSyncPacket.class, StaminaSyncPacket::encode,
+                StaminaSyncPacket::decode, StaminaSyncPacket::handle);
         registered = true;
     }
 
@@ -65,8 +71,20 @@ public final class CombatNetwork {
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || ACTIVE_ATTACKS.isEmpty()) return;
+        if (event.phase != TickEvent.Phase.END) return;
         MinecraftServer server = event.getServer();
+        staminaSyncCounter++;
+        for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+            CombatStaminaManager.regenerate(online, GUARDS.containsKey(online.getUUID()));
+            if (staminaSyncCounter % 5 == 0) {
+                CHANNEL.send(PacketDistributor.PLAYER.with(() -> online),
+                        new StaminaSyncPacket((float) CombatStaminaManager.get(online),
+                                BleedingManager.severity(online),
+                                PersistentInjuryManager.highestSeverity(online),
+                                PersistentInjuryManager.injuryCount(online)));
+            }
+        }
+        if (ACTIVE_ATTACKS.isEmpty()) return;
         ACTIVE_ATTACKS.forEach((playerId, attack) -> {
             ServerPlayer player = server.getPlayerList().getPlayer(playerId);
             if (player == null || !player.isAlive()) {
@@ -78,7 +96,7 @@ public final class CombatNetwork {
                 if (attack.windupRemaining <= 0) {
                     resolveAttack(player, attack.direction);
                     attack.impactResolved = true;
-                    attack.recoveryRemaining = RECOVERY_TICKS;
+                    attack.recoveryRemaining = attack.recoveryTicks;
                 }
             } else {
                 attack.recoveryRemaining--;
@@ -103,12 +121,13 @@ public final class CombatNetwork {
                 ? GUARDS.get(targetPlayer.getUUID()) : null;
         ShieldProfile shield = target instanceof Player targetPlayer
                 ? ShieldResolver.resolve(targetPlayer) : ShieldProfile.NONE;
+        if (shield.present() && targetGuard == null) targetGuard = AttackDirection.FRONT;
         DamageType type = weapon.defaultDamageType() == DamageType.BLUNT
                 ? DamageType.BLUNT
                 : switch (attack) {
                     case THRUST -> DamageType.PIERCING;
                     case FRONT -> DamageType.BLUNT; // A short pommel/guard bash.
-                    default -> DamageType.CUTTING;
+                    default -> weapon.defaultDamageType();
                 };
         // The first physics pass estimates effective mass, impact energy, impulse
         // and torque. Player movement contributes a small amount to swing speed.
@@ -133,26 +152,78 @@ public final class CombatNetwork {
                 ? ShieldResolver.damageMultiplier(shield, attack, targetGuard, type) : 1.0D;
         double finalDamage = result.finalDamage() * shieldMultiplier;
         if (finalDamage > 0.0D) {
+            // ArmorResolver already calculated the mod's regional/material result.
+            // Compensate for vanilla's later armor pass so armor is not applied twice.
+            float vanillaInput = compensateVanillaArmor(livingTarget, finalDamage);
             boolean applied = livingTarget.hurt(player.damageSources().playerAttack(player),
-                    (float) finalDamage);
+                    vanillaInput);
             if (applied) {
+                ArmorResolver.damageArmorForHit(livingTarget, region, type, finalDamage);
+                if (shield.present() && livingTarget instanceof Player blockingPlayer) {
+                    ShieldResolver.damageShield(blockingPlayer, finalDamage);
+                }
                 Vec3 push = player.getLookAngle();
                 livingTarget.knockback(Math.min(0.75D, impact.knockbackStrength() * weapon.knockbackScale()), -push.x, -push.z);
                 if (livingTarget.isAlive()) {
                     FunctionalInjuryEffects.apply(livingTarget, region, finalDamage);
+                    BleedingManager.addBleeding(livingTarget, type, finalDamage);
                 }
             }
         }
     }
 
+    private static float compensateVanillaArmor(LivingEntity target, double desiredPostArmorDamage) {
+        if (!Double.isFinite(desiredPostArmorDamage) || desiredPostArmorDamage <= 0.0D) return 0.0F;
+        float armor = target.getArmorValue();
+        float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+        double input = desiredPostArmorDamage;
+        for (int i = 0; i < 8; i++) {
+            float afterVanilla = CombatRules.getDamageAfterAbsorb((float) input, armor, toughness);
+            if (afterVanilla <= 1.0E-5F) return (float) Math.min(1000.0D, input * 2.0D);
+            double multiplier = afterVanilla / input;
+            if (multiplier >= 0.99999D) break;
+            input = desiredPostArmorDamage / multiplier;
+            input = Math.min(1000.0D, input);
+        }
+        return (float) input;
+    }
+
     private static final class PendingAttack {
         private final AttackDirection direction;
-        private int windupRemaining = WINDUP_TICKS;
+        private final int recoveryTicks;
+        private int windupRemaining;
         private int recoveryRemaining;
         private boolean impactResolved;
 
-        private PendingAttack(AttackDirection direction) {
+        private PendingAttack(AttackDirection direction, WeaponProfile weapon) {
             this.direction = direction;
+            this.windupRemaining = Math.max(2, Math.min(8,
+                    (int) Math.round(2.0D + weapon.massKg() * 1.5D)));
+            this.recoveryTicks = Math.max(5, Math.min(16,
+                    (int) Math.round(4.0D + weapon.massKg() * 3.0D)));
+        }
+    }
+
+
+    private record StaminaSyncPacket(float stamina, int bleedingSeverity,
+            int highestInjurySeverity, int injuryCount) {
+        private static void encode(StaminaSyncPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeFloat(packet.stamina);
+            buffer.writeVarInt(packet.bleedingSeverity);
+            buffer.writeVarInt(packet.highestInjurySeverity);
+            buffer.writeVarInt(packet.injuryCount);
+        }
+        private static StaminaSyncPacket decode(FriendlyByteBuf buffer) {
+            return new StaminaSyncPacket(buffer.readFloat(), buffer.readVarInt(),
+                    buffer.readVarInt(), buffer.readVarInt());
+        }
+        private static void handle(StaminaSyncPacket packet,
+                Supplier<net.minecraftforge.network.NetworkEvent.Context> contextSupplier) {
+            var context = contextSupplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.medievalcombat.client.ClientStaminaState.set(packet.stamina, packet.bleedingSeverity,
+                            packet.highestInjurySeverity, packet.injuryCount)));
+            context.setPacketHandled(true);
         }
     }
 
@@ -176,8 +247,10 @@ public final class CombatNetwork {
                     else GUARDS.put(player.getUUID(), guard);
                 }
                 AttackDirection attack = directionFromId(packet.attackDirection);
-                if (attack == null || WeaponProfile.resolve(player.getMainHandItem()) == null) return;
-                ACTIVE_ATTACKS.putIfAbsent(player.getUUID(), new PendingAttack(attack));
+                WeaponProfile weapon = WeaponProfile.resolve(player.getMainHandItem());
+                if (attack == null || weapon == null || ACTIVE_ATTACKS.containsKey(player.getUUID())) return;
+                if (!CombatStaminaManager.tryConsume(player, weapon, attack)) return;
+                ACTIVE_ATTACKS.put(player.getUUID(), new PendingAttack(attack, weapon));
             });
             context.setPacketHandled(true);
         }

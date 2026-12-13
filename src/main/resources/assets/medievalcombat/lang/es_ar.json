@@ -1,6 +1,10 @@
 {
   "item.medievalcombat.longsword": "Espada larga",
   "item.medievalcombat.warhammer": "Martillo de guerra",
+  "item.medievalcombat.battleaxe": "Hacha de guerra",
+  "item.medievalcombat.mace": "Maza",
+  "item.medievalcombat.spear": "Lanza",
+  "item.medievalcombat.dagger": "Daga",
   "item.medievalcombat.longbow": "Arco largo",
   "item.medievalcombat.crossbow": "Ballesta",
   "item.medievalcombat.bandage": "Venda",

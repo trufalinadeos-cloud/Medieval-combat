@@ -1,3 +1,6 @@
 {
-  "parent": "minecraft:item/bow"
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "medievalcombat:item/longbow"
+  }
 }

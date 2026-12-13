@@ -162,3 +162,68 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [ ] Use animated weapon geometry and continuous collision detection.
 - [ ] Include edge orientation, contact angle and armor deformation.
 - [ ] Tune attack arc widths and verify hit registration in-game.
+
+
+## 1.2 — Ranged weapons and animation pass
+- [x] Add custom pixel textures for the warhammer, longbow and crossbow through generated resources.
+- [x] Add procedural first-person draw/aim poses for bows and crossbows.
+- [x] Add third-person ranged poses using synchronized item-use state.
+- [x] Differentiate longbow draw scaling from crossbow stored-energy scaling.
+- [x] Add server-authoritative stamina costs for attacks and passive regeneration.
+- [x] Synchronize stamina to the client HUD.
+- [x] Require active shield blocking before applying shield protection.
+- [ ] Validate animations, projectile behavior, stamina and shields in-game and in multiplayer.
+
+
+## 1.3 — Hemorragias y tratamiento básico
+- [x] Los impactos cortantes y perforantes suficientemente graves pueden causar hemorragia.
+- [x] La hemorragia persiste al guardar y cargar la entidad.
+- [x] La pérdida de sangre causa daño periódico y escala con la gravedad.
+- [x] Las vendas priorizan detener/reducir una hemorragia antes de tratar lesiones regionales.
+- [ ] Añadir tratamiento de heridas profundas, infección y recuperación asistida.
+- [ ] Añadir indicación visual sincronizada de hemorragia en el HUD/estado.
+- [ ] Validar el balance de hemorragia y tratamiento dentro del juego.
+
+
+## 1.3 — Combat feedback and damage integration
+- [x] Add server-authoritative stamina costs and regeneration.
+- [x] Synchronize stamina and bleeding severity to the HUD/status screen.
+- [x] Add persistent external bleeding for severe cutting and piercing hits.
+- [x] Make bandages reduce bleeding before treating regional injuries.
+- [x] Require active shield use before applying shield protection.
+- [x] Compensate for Minecraft's vanilla armor pass after regional armor resolution to avoid applying armor twice.
+- [ ] Tune stamina, bleeding, armor and shield values in real gameplay.
+- [ ] Validate multiplayer synchronization and save/reload behavior.
+
+
+## 1.4 — Weapon roster and improved contact sampling
+- [x] Add battleaxe with high cutting damage, heavier mass and slower recovery profile.
+- [x] Add mace with blunt-force damage and high impact profile.
+- [x] Add spear with extended reach and piercing damage.
+- [x] Add dagger with short reach, low mass and fast swing profile.
+- [x] Add distinct item registrations, creative-tab entries and Spanish/English names.
+- [x] Improve coarse anatomy classification using target-local lateral position and normalized height.
+- [x] Increase directional multi-ray sampling for side cuts and overhead strikes.
+- [ ] Add dedicated weapon textures and unique attack animations for every weapon.
+- [ ] Replace ray fan with animated blade/shaft geometry and continuous collision detection.
+- [ ] Add weapon-specific armor interaction and tune in-game.
+
+
+## 1.4 — Expanded melee roster and injury feedback
+- [x] Add battleaxe, mace, spear and dagger as separate registered melee weapons.
+- [x] Give every weapon a distinct mass, reach, swing-speed, balance and damage profile.
+- [x] Scale server windup and recovery from weapon mass.
+- [x] Scale procedural swing pose amplitude from weapon mass.
+- [x] Ensure all custom melee weapons use the server-authoritative directional pipeline without duplicate vanilla hits.
+- [x] Use each weapon's default damage type; thrusts remain piercing and front pommel/butt strikes remain blunt.
+- [x] Improve target-local hit-region estimation for arms, hands and legs.
+- [x] Expand ray fan sampling for side cuts and overhead attacks.
+- [x] Apply durability wear to armor covering the struck region.
+- [x] Apply durability wear to actively blocking shields.
+- [x] Synchronize injury count and highest severity to the client.
+- [x] Show injury status in HUD and combatant status screen.
+- [x] Add temporary concussion effects for severe head/neck injuries and weakness for severe torso injuries.
+- [ ] Add custom weapon textures and bespoke attack animations.
+- [ ] Implement actual moving weapon geometry and continuous collision detection.
+- [ ] Add independent armor layer equipment and physical shield collision.
+- [ ] Validate every weapon, armor wear and treatment in Minecraft and multiplayer.

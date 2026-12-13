@@ -71,3 +71,24 @@ jar {
         ])
     }
 }
+
+
+// Decode source-controlled pixel-art textures into generated resources.
+tasks.register('generateWeaponTextures') {
+    def textureInputs = fileTree('tools/textures') { include '*.base64' }
+    inputs.files(textureInputs)
+    def generatedDir = layout.buildDirectory.dir('generated/weaponTextures')
+    outputs.dir(generatedDir)
+    doLast {
+        def outputRoot = generatedDir.get().asFile
+        textureInputs.each { encoded ->
+            def output = new File(outputRoot, "assets/medievalcombat/textures/item/" + encoded.name.replace('.base64', ''))
+            output.parentFile.mkdirs()
+            output.bytes = java.util.Base64.decoder.decode(encoded.text.trim())
+        }
+    }
+}
+sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/weaponTextures'))
+tasks.named('processResources').configure {
+    dependsOn tasks.named('generateWeaponTextures')
+}
