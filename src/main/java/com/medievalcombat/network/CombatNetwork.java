@@ -156,6 +156,7 @@ public final class CombatNetwork {
                 livingTarget.knockback(Math.min(0.75D, impact.knockbackStrength() * weapon.knockbackScale()), -push.x, -push.z);
                 if (livingTarget.isAlive()) {
                     FunctionalInjuryEffects.apply(livingTarget, region, finalDamage);
+                    BleedingManager.addBleeding(livingTarget, type, finalDamage);
                 }
             }
         }
