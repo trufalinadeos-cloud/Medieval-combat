@@ -104,3 +104,15 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [ ] Use torque to drive physical reactions.
 - [ ] Validate coefficients in-game and on Android.
 
+
+
+## 0.6 — Weapon profiles, layered armor and guard controls
+- [x] Add mass, balance, reach, speed and damage profiles for longsword and warhammer.
+- [x] Add a dedicated blunt warhammer item and 3D model.
+- [x] Make server hit detection use each weapon's reach and impact profile.
+- [x] Resolve vanilla armor as combinations of padding, mail, light plate, iron plate and hard plate layers.
+- [x] Add touch-mappable directional guard buttons and release control.
+- [ ] Add individually equippable gambeson, mail and plate layers.
+- [ ] Add a swept blade collision and contact-point geometry.
+- [ ] Add bow draw-strength profiles and projectile energy.
+- [ ] Validate all controls and balance in-game.
