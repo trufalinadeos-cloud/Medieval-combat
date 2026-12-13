@@ -31,7 +31,6 @@ import java.util.function.Supplier;
 public final class CombatNetwork {
     private static final String PROTOCOL = "1";
     private static final int UNCHANGED = -2;
-    private static final double ATTACK_REACH = 3.75D;
     private static final int WINDUP_TICKS = 4;
     private static final int RECOVERY_TICKS = 8;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -89,22 +88,23 @@ public final class CombatNetwork {
     }
 
     private static void resolveAttack(ServerPlayer player, AttackDirection attack) {
-        if (!player.getMainHandItem().is(ModItems.LONGSWORD.get())) return;
+        WeaponProfile weapon = WeaponProfile.resolve(player.getMainHandItem());
+        if (weapon == null) return;
 
         // Entity.pick() only performs a block ray trace. Use a server-side entity
         // ray trace and stop it at the first solid block to find actual targets.
         Vec3 start = player.getEyePosition();
         Vec3 look = player.getViewVector(1.0F);
-        Vec3 fullEnd = start.add(look.scale(ATTACK_REACH));
+        Vec3 fullEnd = start.add(look.scale(weapon.reach()));
         HitResult blockHit = player.level().clip(new ClipContext(start, fullEnd,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         Vec3 end = blockHit.getType() == HitResult.Type.MISS ? fullEnd : blockHit.getLocation();
 
-        AABB searchBox = player.getBoundingBox().expandTowards(look.scale(ATTACK_REACH)).inflate(1.0D);
+        AABB searchBox = player.getBoundingBox().expandTowards(look.scale(weapon.reach())).inflate(1.0D);
         EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(player, start, end, searchBox,
                 entity -> entity instanceof LivingEntity && entity.isAlive()
                         && entity.isPickable() && entity != player,
-                ATTACK_REACH * ATTACK_REACH);
+                weapon.reach() * weapon.reach());
         if (entityHit == null) return;
 
         Entity target = entityHit.getEntity();
@@ -115,28 +115,31 @@ public final class CombatNetwork {
                 ? GUARDS.get(targetPlayer.getUUID()) : null;
         ShieldProfile shield = target instanceof Player targetPlayer
                 ? ShieldResolver.resolve(targetPlayer) : ShieldProfile.NONE;
-        DamageType type = switch (attack) {
-            case THRUST -> DamageType.PIERCING;
-            case FRONT -> DamageType.BLUNT; // A short pommel/guard bash.
-            default -> DamageType.CUTTING;
-        };
+        DamageType type = weapon.defaultDamageType() == DamageType.BLUNT
+                ? DamageType.BLUNT
+                : switch (attack) {
+                    case THRUST -> DamageType.PIERCING;
+                    case FRONT -> DamageType.BLUNT; // A short pommel/guard bash.
+                    default -> DamageType.CUTTING;
+                };
         // The first physics pass estimates effective mass, impact energy, impulse
         // and torque. Player movement contributes a small amount to swing speed.
         double movementSpeed = player.getDeltaMovement().horizontalDistance();
-        double swingSpeed = 5.2D + Math.min(2.0D, movementSpeed * 2.0D);
+        double swingSpeed = weapon.swingSpeed() + Math.min(2.0D, movementSpeed * 2.0D);
         double targetMass = Math.max(35.0D,
                 Math.min(180.0D, livingTarget.getBbWidth() * livingTarget.getBbHeight() * 55.0D));
-        double contactOffset = switch (region) {
+        double regionalOffset = switch (region) {
             case LEFT_ARM, RIGHT_ARM, LEFT_HAND, RIGHT_HAND -> 0.28D;
             case HEAD, NECK -> 0.12D;
             case LEFT_LEG, RIGHT_LEG -> 0.22D;
             default -> 0.18D;
         };
-        CombatPhysics.Impact impact = CombatPhysics.calculate(1.45D, swingSpeed, targetMass, contactOffset);
+        double contactOffset = weapon.balancePointMeters() + regionalOffset;
+        CombatPhysics.Impact impact = CombatPhysics.calculate(weapon.massKg(), swingSpeed, targetMass, contactOffset);
         // A shield replaces the ordinary weapon guard calculation and adds
         // its own directional coverage and blunt-energy transmission.
         AttackDirection weaponGuard = shield.present() ? null : targetGuard;
-        DamageResult result = CombatResolver.resolve(6.0D * impact.damageMultiplier(), type, attack, weaponGuard,
+        DamageResult result = CombatResolver.resolve(weapon.baseDamage() * impact.damageMultiplier(), type, attack, weaponGuard,
                 ArmorResolver.resolve(livingTarget, region), region);
         double shieldMultiplier = shield.present()
                 ? ShieldResolver.damageMultiplier(shield, attack, targetGuard, type) : 1.0D;
@@ -146,7 +149,7 @@ public final class CombatNetwork {
                     (float) finalDamage);
             if (applied) {
                 Vec3 push = player.getLookAngle();
-                livingTarget.knockback(impact.knockbackStrength(), -push.x, -push.z);
+                livingTarget.knockback(Math.min(0.75D, impact.knockbackStrength() * weapon.knockbackScale()), -push.x, -push.z);
                 if (livingTarget.isAlive()) {
                     FunctionalInjuryEffects.apply(livingTarget, region, finalDamage);
                 }
@@ -185,7 +188,7 @@ public final class CombatNetwork {
                     else GUARDS.put(player.getUUID(), guard);
                 }
                 AttackDirection attack = directionFromId(packet.attackDirection);
-                if (attack == null || !player.getMainHandItem().is(ModItems.LONGSWORD.get())) return;
+                if (attack == null || WeaponProfile.resolve(player.getMainHandItem()) == null) return;
                 ACTIVE_ATTACKS.putIfAbsent(player.getUUID(), new PendingAttack(attack));
             });
             context.setPacketHandled(true);

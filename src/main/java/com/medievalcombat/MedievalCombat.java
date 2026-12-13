@@ -22,6 +22,7 @@ public final class MedievalCombat {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(ModItems.LONGSWORD.get());
+            event.accept(ModItems.WARHAMMER.get());
         }
     }
 }

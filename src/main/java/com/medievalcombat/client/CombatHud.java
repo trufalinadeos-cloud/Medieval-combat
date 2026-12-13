@@ -18,13 +18,13 @@ public final class CombatHud {
 
     @SubscribeEvent
     public static void onRenderOverlay(RenderGuiOverlayEvent.Post event) {
-        if (!ClientCombatControls.isHoldingLongsword()) return;
+        if (!ClientCombatControls.isHoldingCombatWeapon()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.options.hideGui) return;
 
         var gui = event.getGuiGraphics();
         int centerX = event.getWindow().getGuiScaledWidth() / 2;
-        int baseY = event.getWindow().getGuiScaledHeight() - 68;
+        int baseY = event.getWindow().getGuiScaledHeight() - 80;
 
         boolean attackMode = ClientCombatControls.isSelectingAttack();
         AttackDirection active = attackMode
@@ -49,7 +49,8 @@ public final class CombatHud {
         } else {
             gui.drawCenteredString(minecraft.font, "J  ESTADO", centerX, baseY + 47, 0xFFBDB5A7);
         }
-        gui.drawCenteredString(minecraft.font, "Z ←   X →   C ↑   V ↓", centerX, baseY + 59, 0xFFE8D8B8);
+        gui.drawCenteredString(minecraft.font, "ATAQUE: Z ←  X →  C ↑  V ↓", centerX, baseY + 59, 0xFFE8D8B8);
+        gui.drawCenteredString(minecraft.font, "GUARDIA: G ←  H →  B ↑  N ↓  M LIBERAR", centerX, baseY + 70, 0xFFBDB5A7);
     }
 
     private static void drawDirection(net.minecraft.client.gui.GuiGraphics gui, Minecraft minecraft,

@@ -19,6 +19,11 @@ public final class ModItems {
             () -> new SwordItem(Tiers.IRON, 3, -2.6F, new Item.Properties())
     );
 
+    public static final RegistryObject<Item> WARHAMMER = ITEMS.register(
+            "warhammer",
+            () -> new SwordItem(Tiers.IRON, 5, -3.2F, new Item.Properties())
+    );
+
     private ModItems() {
     }
 
