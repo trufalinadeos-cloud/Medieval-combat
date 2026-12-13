@@ -1,12 +1,27 @@
 package com.medievalcombat;
 
+import com.medievalcombat.network.CombatNetwork;
+import com.medievalcombat.registry.ModItems;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 @Mod(MedievalCombat.MOD_ID)
 public final class MedievalCombat {
     public static final String MOD_ID = "medievalcombat";
 
     public MedievalCombat() {
-        // Main mod entry point. Combat systems will be registered in later milestones.
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModItems.register(modEventBus);
+        modEventBus.addListener(this::addCreative);
+        CombatNetwork.register();
+    }
+
+    private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(ModItems.LONGSWORD.get());
+        }
     }
 }

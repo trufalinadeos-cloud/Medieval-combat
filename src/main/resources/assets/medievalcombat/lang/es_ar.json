@@ -1,0 +1,9 @@
+{
+  "item.medievalcombat.longsword": "Espada larga",
+  "key.medievalcombat.status": "Ver estado del combatiente",
+  "key.medievalcombat.attack_left": "Ataque direccional: izquierda",
+  "key.medievalcombat.attack_right": "Ataque direccional: derecha",
+  "key.medievalcombat.attack_overhead": "Ataque direccional: descendente",
+  "key.medievalcombat.attack_thrust": "Ataque direccional: estocada",
+  "screen.medievalcombat.status.title": "ESTADO DEL COMBATIENTE"
+}

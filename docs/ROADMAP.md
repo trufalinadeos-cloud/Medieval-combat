@@ -4,31 +4,38 @@
 - Minecraft Java 1.20.1
 - Forge 47.4.28
 - Java 17
-- Mod independiente; integración con Epic Fight solo opcional.
+- Mod independiente; integración con Epic Fight y Visceral solo opcional.
 
-## Estado inicial
-- [x] Repositorio creado.
-- [x] Instrucciones para agentes (AGENTS.md).
-- [ ] Incorporar proyecto base Forge y Gradle Wrapper.
-- [ ] Configurar compilación automática.
-- [ ] Implementar el primer prototipo jugable.
+## Estado
+- [x] Estructura inicial de Forge y compilación automática.
+- [x] Modelo lógico de daño, direcciones, estados y perfil de armadura.
+- [x] Espada larga registrada.
+- [x] Primer enlace cliente-servidor para ataques direccionales y guardias.
+- [x] Controles de ataque y guardia mediante gestos del mouse.
+- [x] Ataques direccionales mediante asignaciones de teclas compatibles con botones virtuales táctiles (Z/X/C/V); falta validar en Zalith.
+- [x] Clasificación anatómica aproximada por punto de impacto.
+- [x] Daño inicial diferenciado entre corte y estocada perforante.
+- [x] Señal visual de ataque mediante animación nativa de brazo.
+- [x] Investigación preliminar de compatibilidad con Visceral: Ragdoll & Gore 1.1.2.
+- [ ] Pruebas conjuntas dentro del juego con Visceral; compatibilidad aún no confirmada.
+- [ ] Pruebas dentro del juego, hitboxes reales y balance.
+- [x] Primera pantalla de estado del combatiente (tecla J).
 
 ## Hitos
-
 ### 0.1 — Motor básico de combate
-- [ ] Estructura Forge compilable.
-- [ ] Registro del mod y configuración inicial.
-- [ ] Estados de ataque y guardia direccionales.
-- [ ] Primer arma: espada larga.
-- [ ] Detección inicial de impactos y regiones corporales.
-- [ ] Tipos de daño: cortante, contundente y perforante.
-- [ ] Armadura de prueba con respuestas diferenciadas por tipo de daño.
+- [x] Tipos de daño cortante, contundente y perforante en el modelo.
+- [x] Resolución lógica de daño y guardia direccional.
+- [x] Espada larga y ataques/guardias direccionales.
+- [x] Daño conectado al servidor.
+- [ ] Pruebas dentro del juego.
 
 ### 0.2 — Colisiones y anatomía
-- [ ] Regiones anatómicas diferenciadas.
-- [ ] Geometría de contacto y detección de colisiones.
-- [ ] Masa efectiva e impulso iniciales.
-- [ ] Daño funcional básico.
+- [x] Clasificación inicial de cabeza, cuello, torso, brazos, manos y piernas.
+- [ ] Hitboxes anatómicas independientes y geometría de contacto real.
+- [ ] Masa efectiva, impulso y colisiones.
+- [x] Efectos funcionales temporales iniciales en piernas, brazos y manos.
+- [ ] Lesiones persistentes y recuperación.
+- [ ] Incapacitación y pérdida de extremidades con reglas persistentes.
 
 ### 0.3 — Armaduras y materiales
 - [ ] Protección por región y capas.
@@ -37,31 +44,52 @@
 - [ ] Transmisión de energía e impactos residuales.
 
 ### 0.4 — Escudos
-- [ ] Masa, material y cobertura.
-- [ ] Bloqueo direccional.
-- [ ] Colisiones y transferencia de energía.
+- [ ] Masa, material, cobertura y transferencia de energía.
 
 ### 0.5 — Armas a distancia
 - [ ] Arcos con fuerzas de tensado distintas.
-- [ ] Ballestas.
-- [ ] Proyectiles y penetración según material y geometría.
+- [ ] Ballestas y proyectiles.
 
-### 0.6 — Presentación
-- [ ] Animaciones de combate.
-- [ ] Perspectiva en primera persona.
-- [ ] Sincronización cliente-servidor.
+### 0.6 — Animaciones
+- [x] Primera señal visual con swing nativo de Minecraft.
+- [ ] Animaciones direccionales personalizadas.
+- [ ] Sincronización visual para otros jugadores.
+- [ ] Primera persona y animaciones de guardia.
 
 ### 0.7 — Inteligencia artificial
 - [ ] Oponentes humanoides con guardias y ataques.
 - [ ] Comportamiento animal diferenciado.
 
 ### 1.0 — Integración
-- [ ] Pruebas de compatibilidad.
-- [ ] Balance y rendimiento.
-- [ ] Documentación y publicación.
+- [ ] Pruebas de compatibilidad con Visceral: Ragdoll & Gore.
+- [ ] Pruebas de compatibilidad con otros mods de combate.
+- [ ] Balance, rendimiento y documentación.
 
-## Principios de simulación
-Implementar la física por aproximaciones verificables. La masa, el centro de masa, la inercia, las colisiones, el torque, la geometría de contacto y la transferencia de energía deben incorporarse gradualmente, evitando simulaciones costosas o afirmaciones de realismo que el código todavía no respalde.
+## Principios
+Implementar la física por aproximaciones verificables. La masa, centro de masa, inercia, colisiones, torque, geometría de contacto y transferencia de energía se incorporarán gradualmente. Un hito solo se completa cuando está integrado y probado. Las integraciones con otros mods deben ser opcionales y no pueden romper el funcionamiento independiente de Medieval Combat.
 
-## Criterio de finalización
-Un hito solo se marca como completado cuando sus funciones están implementadas, integradas y probadas. La mera existencia de clases, configuraciones o recursos no cuenta como funcionalidad terminada.
+
+## Regional armor — initial implementation
+
+- Added server-side armor lookup by anatomical hit region.
+- Added provisional material profiles for leather, gold, chainmail, iron, diamond, netherite, and turtle shell armor.
+- Combined protection from multiple equipped pieces and preserved blunt-force transmission.
+- Coverage remains approximate; custom armor APIs and physical armor layers remain future work.
+- See `docs/REGIONAL_ARMOR.md` for the current rules and limitations.
+
+
+## Directional combat HUD — initial pass
+
+- Added an in-game directional guard indicator while holding the longsword.
+- Mouse guard flick previews the selected direction on the HUD and highlights the active guard after release.
+- Added four configurable directional attack key mappings intended for virtual touch buttons in Android launchers (Z/X/C/V defaults).
+- The HUD displays the four shortcuts. Actual button mapping and behavior still require in-game validation in Zalith; native swipe recognition is not claimed.
+- See `docs/DIRECTIONAL_HUD.md`.
+
+
+## Combatant status — first pass
+
+- Added a non-pausing status screen opened with J.
+- Displays health, armor, absorption, held weapon, and active effects.
+- This is a UI foundation only; persistent injuries and amputations are not implemented yet.
+- See `docs/COMBATANT_STATUS.md`.
