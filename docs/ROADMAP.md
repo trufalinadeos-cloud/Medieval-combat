@@ -18,6 +18,7 @@
 - [x] Investigación preliminar de compatibilidad con Visceral: Ragdoll & Gore 1.1.2.
 - [ ] Pruebas conjuntas dentro del juego con Visceral; compatibilidad aún no confirmada.
 - [ ] Pruebas dentro del juego, hitboxes reales y balance.
+- [x] Primera pantalla de estado del combatiente (tecla K).
 
 ## Hitos
 ### 0.1 — Motor básico de combate
@@ -33,6 +34,7 @@
 - [ ] Masa efectiva, impulso y colisiones.
 - [x] Efectos funcionales temporales iniciales en piernas, brazos y manos.
 - [ ] Lesiones persistentes y recuperación.
+- [ ] Incapacitación y pérdida de extremidades con reglas persistentes.
 
 ### 0.3 — Armaduras y materiales
 - [ ] Protección por región y capas.
@@ -81,3 +83,11 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - Mouse guard flick previews the selected direction on the HUD and highlights the active guard after release.
 - Touch-based directional selection and a fully animated For Honor-style reticle remain future work.
 - See `docs/DIRECTIONAL_HUD.md`.
+
+
+## Combatant status — first pass
+
+- Added a non-pausing status screen opened with K.
+- Displays health, armor, absorption, held weapon, and active effects.
+- This is a UI foundation only; persistent injuries and amputations are not implemented yet.
+- See `docs/COMBATANT_STATUS.md`.
