@@ -10,8 +10,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.ClipContext;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -27,6 +31,7 @@ import java.util.function.Supplier;
 public final class CombatNetwork {
     private static final String PROTOCOL = "1";
     private static final int UNCHANGED = -2;
+    private static final double ATTACK_REACH = 3.75D;
     private static final int WINDUP_TICKS = 4;
     private static final int RECOVERY_TICKS = 8;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -85,10 +90,25 @@ public final class CombatNetwork {
 
     private static void resolveAttack(ServerPlayer player, AttackDirection attack) {
         if (!player.getMainHandItem().is(ModItems.LONGSWORD.get())) return;
-        HitResult hit = player.pick(3.75D, 0.0F, false);
-        if (!(hit instanceof EntityHitResult entityHit)) return;
+
+        // Entity.pick() only performs a block ray trace. Use a server-side entity
+        // ray trace and stop it at the first solid block to find actual targets.
+        Vec3 start = player.getEyePosition();
+        Vec3 look = player.getViewVector(1.0F);
+        Vec3 fullEnd = start.add(look.scale(ATTACK_REACH));
+        HitResult blockHit = player.level().clip(new ClipContext(start, fullEnd,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        Vec3 end = blockHit.getType() == HitResult.Type.MISS ? fullEnd : blockHit.getLocation();
+
+        AABB searchBox = player.getBoundingBox().expandTowards(look.scale(ATTACK_REACH)).inflate(1.0D);
+        EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(player, start, end, searchBox,
+                entity -> entity instanceof LivingEntity && entity.isAlive()
+                        && entity.isPickable() && entity != player,
+                ATTACK_REACH * ATTACK_REACH);
+        if (entityHit == null) return;
+
         Entity target = entityHit.getEntity();
-        if (!(target instanceof LivingEntity livingTarget) || target == player || !target.isAlive()) return;
+        if (!(target instanceof LivingEntity livingTarget) || !target.isAlive()) return;
 
         BodyRegion region = AnatomyResolver.resolve(target, entityHit.getLocation());
         AttackDirection targetGuard = target instanceof Player targetPlayer
@@ -137,7 +157,6 @@ public final class CombatNetwork {
                 }
                 AttackDirection attack = directionFromId(packet.attackDirection);
                 if (attack == null || !player.getMainHandItem().is(ModItems.LONGSWORD.get())) return;
-                // A player cannot start another attack during windup or recovery.
                 ACTIVE_ATTACKS.putIfAbsent(player.getUUID(), new PendingAttack(attack));
             });
             context.setPacketHandled(true);
