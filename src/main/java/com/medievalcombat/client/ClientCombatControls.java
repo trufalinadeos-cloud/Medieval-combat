@@ -58,7 +58,7 @@ public final class ClientCombatControls {
             lastMouseY = y[0];
         } else {
             // Touch controls and non-mouse input use a reliable frontal attack.
-            CombatNetwork.sendInput(AttackDirection.FRONT, null);
+            DirectionalCombatAnimation.start(AttackDirection.FRONT);\n            CombatNetwork.sendInput(AttackDirection.FRONT, null);
         }
     }
 
@@ -74,6 +74,7 @@ public final class ClientCombatControls {
             AttackDirection touchAttack = consumeDirectionalAttack();
             if (touchAttack != null) {
                 minecraft.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                DirectionalCombatAnimation.start(touchAttack);
                 CombatNetwork.sendInput(touchAttack, null);
             }
         }
@@ -101,7 +102,7 @@ public final class ClientCombatControls {
                 attackPreview = directionFromAttackFlick(attackDeltaX, attackDeltaY);
             } else {
                 AttackDirection attack = directionFromAttackFlick(attackDeltaX, attackDeltaY);
-                CombatNetwork.sendInput(attack == null ? AttackDirection.FRONT : attack, null);
+                AttackDirection committedAttack = attack == null ? AttackDirection.FRONT : attack;\n                DirectionalCombatAnimation.start(committedAttack);\n                CombatNetwork.sendInput(committedAttack, null);
                 pendingMouseAttack = false;
                 attackPreview = null;
             }
