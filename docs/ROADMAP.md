@@ -162,3 +162,14 @@ Implementar la física por aproximaciones verificables. La masa, centro de masa,
 - [ ] Use animated weapon geometry and continuous collision detection.
 - [ ] Include edge orientation, contact angle and armor deformation.
 - [ ] Tune attack arc widths and verify hit registration in-game.
+
+
+## 1.2 — Ranged weapons and animation pass
+- [x] Add custom pixel textures for the warhammer, longbow and crossbow through generated resources.
+- [x] Add procedural first-person draw/aim poses for bows and crossbows.
+- [x] Add third-person ranged poses using synchronized item-use state.
+- [x] Differentiate longbow draw scaling from crossbow stored-energy scaling.
+- [x] Add server-authoritative stamina costs for attacks and passive regeneration.
+- [x] Synchronize stamina to the client HUD.
+- [x] Require active shield blocking before applying shield protection.
+- [ ] Validate animations, projectile behavior, stamina and shields in-game and in multiplayer.
